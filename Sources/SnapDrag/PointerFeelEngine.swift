@@ -136,12 +136,16 @@ final class PointerFeelEngine {
             return nil
         }
 
-        // WindowServer already moved the cursor by (rawDx, rawDy).
+        // WindowServer already moved the cursor by (rawDx, rawDy) using Apple's pure linear
+        // HIDAccelIndex=0 curve (proper 400 DPI scaling, zero parabolic/cubic curve!).
         // Compute additional delta needed beyond raw movement, preserving sub-pixel precision.
         let desiredDx = dx * gain
         let desiredDy = dy * gain
-        let extraDx = (desiredDx - rawDx) + remX
-        let extraDy = (desiredDy - rawDy) + remY
+        // Hard safety clamp on per-frame delta so cursor can NEVER fly uncontrollably on any sensor
+        let clampedExtraX = min(max(desiredDx - rawDx, -28.0), 28.0)
+        let clampedExtraY = min(max(desiredDy - rawDy, -28.0), 28.0)
+        let extraDx = clampedExtraX + remX
+        let extraDy = clampedExtraY + remY
 
         let stepX = extraDx.rounded(.towardZero)
         let stepY = extraDy.rounded(.towardZero)
@@ -190,12 +194,14 @@ final class PointerFeelEngine {
     }
 
     private func applyLinearHardwareTrackpadBase() {
-        if let current = readSystemTrackpadAcceleration(), current >= 0.0 {
+        if let current = readSystemTrackpadAcceleration(), current > 0.001 {
             savedSystemTrackpadAccel = current
             UserDefaults.standard.set(current, forKey: Self.savedAccelDefaultsKey)
         }
-        // -1.0 disables Apple's non-linear trackpad acceleration curve -> pure linear raw deltas
-        writeSystemTrackpadAcceleration(-1.0)
+        // CRITICAL: Use 0.0 (HIDAccelIndex = 0: GainLinear = 1.0, Cubic = 0, Parabolic = 0),
+        // NEVER -1.0! On high-DPI Apple/VoodooInput trackpads (400 DPI), -1.0 bypasses the
+        // HIDPointerResolution divider and makes raw counts ~8x too fast!
+        writeSystemTrackpadAcceleration(0.0)
         isHardwareCurveOverridden = true
     }
 
