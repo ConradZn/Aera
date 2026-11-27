@@ -166,7 +166,7 @@ struct PopoverView: View {
                                 title: "Rychlost kurzoru",
                                 valueText: String(format: "%.2f×", settings.pointerSpeed),
                                 value: $settings.pointerSpeed,
-                                range: 0.5...3.0,
+                                range: 0.4...2.2,
                                 step: 0.05
                             )
 
