@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import CoreGraphics
+import QuartzCore
 
 enum DragEngineStatus: Equatable {
     case disabled
@@ -10,14 +11,13 @@ enum DragEngineStatus: Equatable {
     case dragging
 }
 
-/// Core zero-delay Double-Tap-to-Drag engine combining:
-/// 1. Real-time capacitive trackpad frames from MultitouchSupport (~90-120 Hz)
-/// 2. Low-level CGEventTap transforming mouseMoved -> leftMouseDragged and optionally
-///    buffering Tap 1 clicks (Windows Precision Touchpad behavior) with instant flush on
-///    keyboard/scroll/right-click/2-finger/distant-touch events.
+/// Core zero-delay Double-Tap-to-Drag engine combining THREE universal touch backends:
+/// 1. MultitouchSupport.framework (~90-120 Hz raw capacitive frames: Apple Trackpad, Magic Trackpad,
+///    OpenCore VoodooI2C / VoodooPS2 / VoodooRMI / VoodooSMBus via VoodooInput)
+/// 2. CGEventTap NSEvent.EventType.gesture (rawValue 29) -> NSTouch (works on EVERY trackpad macOS sees,
+///    requiring only Accessibility permission)
+/// 3. IOHIDManager Digitizer TouchPad (composite I2C/USB/Bluetooth non-Apple touchpads)
 final class DragEngine {
-    /// Magic tag placed in `eventSourceUserData` on every synthetic event we post
-    /// so our CGEventTap passes them straight through without locking or recursing.
     private static let syntheticEventTag: Int64 = 0x534E415044524701
 
     private enum State {
@@ -46,6 +46,8 @@ final class DragEngine {
         )
         case dragging(
             fingerID: Int32,
+            lastX: Float,
+            lastY: Float,
             clickState: Int64,
             startTime: Double
         )
@@ -62,6 +64,7 @@ final class DragEngine {
         case postMouseDrag(location: CGPoint, flags: CGEventFlags, clickState: Int64)
         case postMouseUp(location: CGPoint, flags: CGEventFlags, clickState: Int64)
         case statusChanged(DragEngineStatus)
+        case touchTelemetry(count: Int, source: String)
         case dragCompleted
     }
 
@@ -76,6 +79,8 @@ final class DragEngine {
     private var lastTapLiftTime: Double = 0
     private var lastDragFrameTime: Double = 0
     private var lastKnownCursor: CGPoint = .zero
+    private var lastPublishedTouchCount: Int = -1
+    private var lastPublishedSource: String = ""
 
     // Physical click vs tap-to-click disambiguation
     private var isPhysicalLeftButtonDown: Bool = false
@@ -91,7 +96,7 @@ final class DragEngine {
     private var lastEmittedClickPos: CGPoint = .zero
     private var lastEmittedClickCount: Int = 0
 
-    // Timers (scheduled on high-priority serial queue)
+    // Timers
     private let timerQueue = DispatchQueue(label: "io.github.conradzn.snapdrag.timers", qos: .userInteractive)
     private var armedTimer: DispatchWorkItem?
     private var holdTimer: DispatchWorkItem?
@@ -99,23 +104,28 @@ final class DragEngine {
 
     // System interfaces
     private var eventTap: CFMachPort?
+    private var activeTapLocation: CGEventTapLocation = .cgSessionEventTap
     private var runLoopSource: CFRunLoopSource?
     private var multitouchBridge: MultitouchBridge?
     private var iohidBridge: IOHIDTouchpadBridge?
     private var mtDeviceCount: Int = 0
     private var hidDeviceCount: Int = 0
     private var lastMTFrameTimestamp: Double = 0
+    private var lastGestureFrameTimestamp: Double = 0
     private var sleepObserver: NSObjectProtocol?
 
     // Callbacks to UI
     var onStatusChanged: ((DragEngineStatus) -> Void)?
     var onDeviceCountChanged: ((Int) -> Void)?
+    var onTouchTelemetry: ((Int, String) -> Void)?
+    var onEventTapStateChanged: ((Bool) -> Void)?
     var onDragCompleted: (() -> Void)?
 
-    // Tuning constants (normalized trackpad units 0.0..1.0)
-    private let tapMaxTrackpadMove: Float = 0.032
-    private let maxDoubleTapTrackpadDist: Float = 0.17
-    private let dragStartTrackpadMove: Float = 0.011
+    // Tuning constants (forgiving for both Apple Trackpad and OpenCore ELAN/Synaptics/ALPS I2C)
+    private let tapMaxTrackpadMove: Float = 0.080
+    private let tapMaxCursorMovePt: Double = 14.0
+    private let maxDoubleTapTrackpadDist: Float = 0.30
+    private let dragStartTrackpadMove: Float = 0.012
 
     init(config: DragConfig) {
         self.config = config
@@ -141,8 +151,6 @@ final class DragEngine {
         execute(actions)
     }
 
-    /// Starts Multitouch listener + CGEventTap. Returns true if CGEventTap succeeded
-    /// (requires Accessibility permission).
     @discardableResult
     func start() -> Bool {
         if multitouchBridge == nil {
@@ -150,13 +158,13 @@ final class DragEngine {
                 onFrame: { [weak self] contacts, _ in
                     guard let self = self else { return }
                     self.lastMTFrameTimestamp = CACurrentMediaTime()
-                    self.handleTouchFrame(contacts: contacts)
+                    self.handleTouchFrame(contacts: contacts, sourceName: "Multitouch")
                 },
                 onDeviceCountChanged: { [weak self] count in
                     guard let self = self else { return }
                     self.lock.lock()
                     self.mtDeviceCount = count
-                    let total = self.mtDeviceCount + self.hidDeviceCount
+                    let total = max(self.mtDeviceCount, self.hidDeviceCount)
                     self.lock.unlock()
                     DispatchQueue.main.async {
                         self.onDeviceCountChanged?(total)
@@ -167,22 +175,21 @@ final class DragEngine {
             bridge.start()
         }
 
-        // Companion IOHID Digitizer backend for non-Apple / OpenCore USB or raw HID touchpads
         if iohidBridge == nil {
             let hid = IOHIDTouchpadBridge(
                 onFrame: { [weak self] contacts, _ in
                     guard let self = self else { return }
-                    // Avoid duplicate frames if MultitouchSupport just reported active hardware touch
-                    if (CACurrentMediaTime() - self.lastMTFrameTimestamp) < 0.15 {
+                    let now = CACurrentMediaTime()
+                    if (now - self.lastMTFrameTimestamp) < 0.15 || (now - self.lastGestureFrameTimestamp) < 0.15 {
                         return
                     }
-                    self.handleTouchFrame(contacts: contacts)
+                    self.handleTouchFrame(contacts: contacts, sourceName: "IOHID")
                 },
                 onDeviceCountChanged: { [weak self] count in
                     guard let self = self else { return }
                     self.lock.lock()
                     self.hidDeviceCount = count
-                    let total = self.mtDeviceCount + self.hidDeviceCount
+                    let total = max(self.mtDeviceCount, self.hidDeviceCount)
                     self.lock.unlock()
                     DispatchQueue.main.async {
                         self.onDeviceCountChanged?(total)
@@ -204,10 +211,16 @@ final class DragEngine {
         }
 
         guard installEventTap() else {
+            DispatchQueue.main.async { [weak self] in
+                self?.onEventTapStateChanged?(false)
+            }
             notifyStatus(.waitingForPermission)
             return false
         }
 
+        DispatchQueue.main.async { [weak self] in
+            self?.onEventTapStateChanged?(true)
+        }
         startWatchdog()
         notifyStatus(config.isEnabled ? .idle : .disabled)
         return true
@@ -260,16 +273,36 @@ final class DragEngine {
         for type in eventsOfInterest {
             mask |= (1 << type.rawValue)
         }
+        // Also listen to NSEvent.EventType.gesture (rawValue 29) as universal fallback touch stream!
+        mask |= (1 << 29)
 
         let selfPtr = Unmanaged.passUnretained(self).toOpaque()
-        guard let tap = CGEvent.tapCreate(
-            tap: .cghidEventTap,
+
+        // Prefer .cgSessionEventTap (works reliably on macOS 13-26 with standard Accessibility permission)
+        // and fall back to .cghidEventTap if needed.
+        var createdTap: CFMachPort? = CGEvent.tapCreate(
+            tap: .cgSessionEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,
             eventsOfInterest: mask,
             callback: dragEngineEventTapCallback,
             userInfo: selfPtr
-        ) else {
+        )
+        if createdTap != nil {
+            activeTapLocation = .cgSessionEventTap
+        } else {
+            createdTap = CGEvent.tapCreate(
+                tap: .cghidEventTap,
+                place: .headInsertEventTap,
+                options: .defaultTap,
+                eventsOfInterest: mask,
+                callback: dragEngineEventTapCallback,
+                userInfo: selfPtr
+            )
+            activeTapLocation = .cghidEventTap
+        }
+
+        guard let tap = createdTap else {
             return false
         }
 
@@ -308,10 +341,8 @@ final class DragEngine {
         var actions: [OutgoingAction] = []
         let now = CACurrentMediaTime()
         lock.lock()
-        if case .dragging(_, let clickState, _) = state {
-            // Failsafe: if trackpad stops reporting frames mid-drag (e.g. Bluetooth disconnect),
-            // release mouse button immediately so it can NEVER get stuck!
-            if now - lastDragFrameTime > 0.35 {
+        if case .dragging(_, _, _, let clickState, _) = state {
+            if now - lastDragFrameTime > 0.45 {
                 let pos = lastKnownCursor
                 let flags = Self.currentModifierFlags()
                 state = .idle
@@ -324,9 +355,9 @@ final class DragEngine {
         execute(actions)
     }
 
-    // MARK: - Multitouch Frame State Machine (~90-120 Hz)
+    // MARK: - Universal Touch Frame State Machine
 
-    private func handleTouchFrame(contacts: [TouchContact]) {
+    private func handleTouchFrame(contacts: [TouchContact], sourceName: String) {
         let now = CACurrentMediaTime()
         var actions: [OutgoingAction] = []
 
@@ -340,6 +371,12 @@ final class DragEngine {
         let prevCount = previousContactCount
         previousContactCount = count
         activeContactCount = count
+
+        if count != lastPublishedTouchCount || sourceName != lastPublishedSource {
+            lastPublishedTouchCount = count
+            lastPublishedSource = sourceName
+            actions.append(.touchTelemetry(count: count, source: sourceName))
+        }
 
         guard config.isEnabled, eventTap != nil else {
             if count == 0 { wasMultiTouchActive = false }
@@ -367,14 +404,16 @@ final class DragEngine {
                 )
             }
 
-        case .touch1Down(let fingerID, let startX, let startY, let downTime, _):
+        case .touch1Down(_, let startX, let startY, let downTime, let startCursor):
             if count >= 2 || isPhysicalLeftButtonDown {
                 state = .idle
             } else if count == 1 {
                 let c = contacts[0]
                 let moved = hypot(c.x - startX, c.y - startY)
-                if c.identifier != fingerID || moved > tapMaxTrackpadMove || (now - downTime) > config.tapMaxDurationSeconds {
-                    // Normal cursor movement or long touch, not a quick tap
+                let cur = Self.queryCursorLocation()
+                lastKnownCursor = cur
+                let curMoved = Double(hypot(cur.x - startCursor.x, cur.y - startCursor.y))
+                if (moved > tapMaxTrackpadMove && curMoved > tapMaxCursorMovePt) || (now - downTime) > config.tapMaxDurationSeconds {
                     state = .idle
                 }
             } else {
@@ -404,7 +443,6 @@ final class DragEngine {
             if count == 0 {
                 wasMultiTouchActive = false
             } else if count >= 2 {
-                // 2+ fingers (e.g. scroll or right-click right after a tap) -> flush Tap 1 immediately!
                 cancelTimersLocked()
                 state = .idle
                 actions.append(contentsOf: flushDeferredTap1Locked(now: now, priorClickCount: priorClickCount))
@@ -414,12 +452,10 @@ final class DragEngine {
                 let dt = now - liftTime
                 let dist = hypot(c.x - tapX, c.y - tapY)
                 if dt <= config.doubleTapWindowSeconds && dist <= maxDoubleTapTrackpadDist && !isPhysicalLeftButtonDown {
-                    // Touch 2 landed right near Tap 1 within the double-tap window!
                     cancelArmedTimerLocked()
                     let currentCursor = Self.queryCursorLocation()
                     lastKnownCursor = currentCursor
-                    // If cursor barely drifted since Tap 1, anchor drag start at exact Tap 1 pixel
-                    let anchorCursor = (hypot(currentCursor.x - tapCursor.x, currentCursor.y - tapCursor.y) <= 4.0)
+                    let anchorCursor = (hypot(currentCursor.x - tapCursor.x, currentCursor.y - tapCursor.y) <= 5.0)
                         ? tapCursor
                         : currentCursor
 
@@ -433,7 +469,6 @@ final class DragEngine {
                     )
                     scheduleHoldToDragTimerLocked(after: config.holdToDragSeconds)
                 } else {
-                    // Touch 2 landed far away (moving cursor from another part of pad) or expired -> flush Tap 1!
                     cancelTimersLocked()
                     state = .idle
                     actions.append(contentsOf: flushDeferredTap1Locked(now: now, priorClickCount: priorClickCount))
@@ -443,34 +478,38 @@ final class DragEngine {
 
         case .touch2Pending(let fingerID, let startX, let startY, _, let startCursor, let priorClickCount):
             if count >= 2 {
-                // Multi-touch started on Touch 2 -> cancel pending drag and flush Tap 1
                 cancelTimersLocked()
                 state = .idle
                 actions.append(contentsOf: flushDeferredTap1Locked(now: now, priorClickCount: priorClickCount))
                 actions.append(.statusChanged(.idle))
             } else if count == 1 {
                 let c = contacts[0]
-                if c.identifier != fingerID {
-                    cancelTimersLocked()
-                    state = .idle
-                    actions.append(contentsOf: flushDeferredTap1Locked(now: now, priorClickCount: priorClickCount))
-                    actions.append(.statusChanged(.idle))
-                } else {
-                    let mtDist = hypot(c.x - startX, c.y - startY)
-                    let curCursor = Self.queryCursorLocation()
-                    lastKnownCursor = curCursor
-                    let curDist = hypot(curCursor.x - startCursor.x, curCursor.y - startCursor.y)
+                let mtDist = hypot(c.x - startX, c.y - startY)
+                let curCursor = Self.queryCursorLocation()
+                lastKnownCursor = curCursor
+                let curDist = Double(hypot(curCursor.x - startCursor.x, curCursor.y - startCursor.y))
 
-                    if Double(curDist) >= config.dragStartDistancePt || mtDist >= dragStartTrackpadMove {
-                        actions.append(contentsOf: engageDragLocked(
-                            fingerID: fingerID,
-                            startCursor: startCursor,
-                            currentCursor: curCursor,
-                            priorClickCount: priorClickCount,
-                            now: now,
-                            emitInitialDragMove: true
-                        ))
-                    }
+                if curDist >= config.dragStartDistancePt || mtDist >= dragStartTrackpadMove {
+                    actions.append(contentsOf: engageDragLocked(
+                        fingerID: c.identifier,
+                        touchX: c.x,
+                        touchY: c.y,
+                        startCursor: startCursor,
+                        currentCursor: curCursor,
+                        priorClickCount: priorClickCount,
+                        now: now,
+                        emitInitialDragMove: true
+                    ))
+                } else if c.identifier != fingerID {
+                    // Keep tracking smoothly if driver reassigned fingerID on initial touch settle
+                    state = .touch2Pending(
+                        fingerID: c.identifier,
+                        startX: startX,
+                        startY: startY,
+                        downTime: now,
+                        startCursor: startCursor,
+                        priorClickCount: priorClickCount
+                    )
                 }
             } else {
                 // count == 0 -> Touch 2 lifted quickly without moving -> DOUBLE-CLICK!
@@ -484,7 +523,6 @@ final class DragEngine {
                     deferredTap1Click = nil
                     deferredTap1DownPending = false
 
-                    // Suppress macOS's duplicate native Tap 2 click arriving ~1-5ms later
                     suppressNativeTapClickUntil = now + 0.095
                     suppressNativeTapUpPending = false
 
@@ -497,7 +535,6 @@ final class DragEngine {
                     actions.append(.postClick(location: tap1.location, flags: tap1.flags, clickState: c1))
                     actions.append(.postClick(location: startCursor, flags: flags, clickState: c2))
                 } else {
-                    // Instant Click mode (or macOS Tap-to-Click off): macOS handles Tap 2 natively
                     lastEmittedClickTime = now
                     lastEmittedClickPos = startCursor
                     lastEmittedClickCount = priorClickCount + 2
@@ -505,25 +542,47 @@ final class DragEngine {
                 actions.append(.statusChanged(.idle))
             }
 
-        case .dragging(let fingerID, let clickState, let startTime):
+        case .dragging(let fingerID, let lastX, let lastY, let clickState, let startTime):
             lastDragFrameTime = now
-            let stillTouching = contacts.contains(where: { $0.identifier == fingerID })
-            if !stillTouching {
+
+            if count == 0 {
                 // ZERO-DELAY RELEASE! Finger left capacitive surface -> release mouse button NOW!
-                if count == 0 {
-                    wasMultiTouchActive = false
-                }
+                wasMultiTouchActive = false
                 state = .idle
                 let releasePos = Self.queryCursorLocation()
                 lastKnownCursor = releasePos
                 let flags = Self.currentModifierFlags()
 
-                // Guard against macOS Tap-to-Click firing a phantom click after a very brief drag
                 if (now - startTime) < 0.28 {
                     suppressNativeTapClickUntil = now + 0.095
                     suppressNativeTapUpPending = false
                 }
 
+                actions.append(.postMouseUp(location: releasePos, flags: flags, clickState: clickState))
+                actions.append(.statusChanged(.idle))
+                actions.append(.dragCompleted)
+            } else if let tracked = contacts.first(where: { $0.identifier == fingerID }) {
+                state = .dragging(fingerID: fingerID, lastX: tracked.x, lastY: tracked.y, clickState: clickState, startTime: startTime)
+            } else if count == 1 {
+                // Driver reassigned ID mid-drag while 1 finger stayed near same spot (common on ELAN/Synaptics I2C)
+                let c = contacts[0]
+                if hypot(c.x - lastX, c.y - lastY) < 0.14 {
+                    state = .dragging(fingerID: c.identifier, lastX: c.x, lastY: c.y, clickState: clickState, startTime: startTime)
+                } else {
+                    state = .idle
+                    let releasePos = Self.queryCursorLocation()
+                    lastKnownCursor = releasePos
+                    let flags = Self.currentModifierFlags()
+                    actions.append(.postMouseUp(location: releasePos, flags: flags, clickState: clickState))
+                    actions.append(.statusChanged(.idle))
+                    actions.append(.dragCompleted)
+                }
+            } else {
+                // Original dragging finger lifted while other fingers are touching -> release immediately!
+                state = .idle
+                let releasePos = Self.queryCursorLocation()
+                lastKnownCursor = releasePos
+                let flags = Self.currentModifierFlags()
                 actions.append(.postMouseUp(location: releasePos, flags: flags, clickState: clickState))
                 actions.append(.statusChanged(.idle))
                 actions.append(.dragCompleted)
@@ -534,7 +593,6 @@ final class DragEngine {
     // MARK: - CGEventTap Handler
 
     fileprivate func handleCGEvent(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
-        // Auto-recover if macOS disables our tap due to system stall
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let tap = eventTap {
                 CGEvent.tapEnable(tap: tap, enable: true)
@@ -542,12 +600,39 @@ final class DragEngine {
             return Unmanaged.passUnretained(event)
         }
 
-        // Fast-path: never intercept our own synthetic events (zero lock, zero recursion)
         if event.getIntegerValueField(.eventSourceUserData) == Self.syntheticEventTag {
             return Unmanaged.passUnretained(event)
         }
 
         let now = CACurrentMediaTime()
+
+        // Universal Fallback Backend #2: NSEvent.EventType.gesture (rawValue 29) -> NSTouch!
+        // Fires on EVERY trackpad macOS supports (Apple + OpenCore VoodooI2C/VoodooPS2/RMI/SMBus)
+        // using ONLY Accessibility permission!
+        if type.rawValue == 29 {
+            if (now - lastMTFrameTimestamp) >= 0.15, let nsEvent = NSEvent(cgEvent: event) {
+                let allTouches = nsEvent.allTouches()
+                if !allTouches.isEmpty {
+                    lastGestureFrameTimestamp = now
+                    let activeTouches = nsEvent.touches(matching: .touching, in: nil)
+                    let contacts: [TouchContact] = activeTouches.compactMap { t in
+                        guard t.type == .indirect else { return nil }
+                        let idHash = Int32(truncatingIfNeeded: (t.identity as? NSObject)?.hash ?? 0)
+                        return TouchContact(
+                            identifier: idHash,
+                            state: 4,
+                            x: Float(t.normalizedPosition.x),
+                            y: Float(t.normalizedPosition.y),
+                            size: 1.0,
+                            majorAxis: 8.0
+                        )
+                    }
+                    handleTouchFrame(contacts: contacts, sourceName: "Gesture")
+                }
+            }
+            return Unmanaged.passUnretained(event)
+        }
+
         var actions: [OutgoingAction] = []
         var swallowEvent = false
 
@@ -564,28 +649,27 @@ final class DragEngine {
             lastKnownCursor = loc
 
             switch state {
-            case .dragging(_, let clickState, _):
-                // Transform hardware mouseMoved into native leftMouseDragged in-place,
-                // preserving exact HID acceleration, deltas, and modifier keys!
+            case .dragging(_, _, _, let clickState, _):
+                lastDragFrameTime = now
                 event.type = .leftMouseDragged
                 event.setIntegerValueField(.mouseEventButtonNumber, value: 0)
                 event.setIntegerValueField(.mouseEventClickState, value: clickState)
                 event.setDoubleValueField(.mouseEventPressure, value: 1.0)
 
-            case .touch2Pending(let fingerID, _, _, _, let startCursor, let priorClickCount):
-                let dist = hypot(loc.x - startCursor.x, loc.y - startCursor.y)
-                if Double(dist) >= config.dragStartDistancePt {
-                    // Sub-millisecond drag engagement right on the first crossing mouseMoved!
+            case .touch2Pending(let fingerID, let sx, let sy, _, let startCursor, let priorClickCount):
+                let dist = Double(hypot(loc.x - startCursor.x, loc.y - startCursor.y))
+                if dist >= config.dragStartDistancePt {
                     actions.append(contentsOf: engageDragLocked(
                         fingerID: fingerID,
+                        touchX: sx,
+                        touchY: sy,
                         startCursor: startCursor,
                         currentCursor: loc,
                         priorClickCount: priorClickCount,
                         now: now,
                         emitInitialDragMove: false
                     ))
-                    // Transform THIS very event into the first leftMouseDragged!
-                    if case .dragging(_, let dragClickState, _) = state {
+                    if case .dragging(_, _, _, let dragClickState, _) = state {
                         event.type = .leftMouseDragged
                         event.setIntegerValueField(.mouseEventButtonNumber, value: 0)
                         event.setIntegerValueField(.mouseEventClickState, value: dragClickState)
@@ -594,8 +678,6 @@ final class DragEngine {
                 }
 
             case .armedAfterTap1(_, _, _, _, let priorClickCount):
-                // If cursor moves while no finger is touching the trackpad (e.g. external mouse),
-                // immediately flush any deferred Tap 1 click at its original position!
                 if activeContactCount == 0 && deferredTap1Click != nil {
                     cancelTimersLocked()
                     state = .idle
@@ -610,16 +692,13 @@ final class DragEngine {
         case .leftMouseDown:
             lastKnownCursor = event.location
 
-            // Distinguish macOS Tap-to-Click (fires right after finger lifts, or within a few ms
-            // even if Touch 2 already landed on an ultra-fast double tap) from physical Force Touch
-            // clicks & external mouse clicks.
             let isUltraFastTap1InTouch2: Bool = {
                 if case .touch2Pending(_, _, _, let t2Down, _, _) = state {
-                    return (now - lastTapLiftTime) < 0.055 && (now - t2Down) < 0.035
+                    return (now - lastTapLiftTime) < 0.065 && (now - t2Down) < 0.045
                 }
                 return false
             }()
-            let isLikelyTapToClick = (activeContactCount == 0 && (now - lastTapLiftTime) < 0.09)
+            let isLikelyTapToClick = (activeContactCount == 0 && (now - lastTapLiftTime) < 0.10)
                 || (now < suppressNativeTapClickUntil && activeContactCount == 0)
                 || isUltraFastTap1InTouch2
 
@@ -629,7 +708,6 @@ final class DragEngine {
             } else if config.preventAccidentalClick && isLikelyTapToClick {
                 switch state {
                 case .armedAfterTap1, .touch2Pending:
-                    // Buffer Tap 1 click until double-tap window resolves!
                     deferredTap1DownPending = true
                     deferredTap1Click = DeferredClick(location: event.location, flags: event.flags)
                     swallowEvent = true
@@ -640,11 +718,9 @@ final class DragEngine {
                     break
                 }
             } else {
-                // Real physical trackpad click or external mouse click
                 if activeContactCount >= 1 {
                     isPhysicalLeftButtonDown = true
                 }
-                // Flush any deferred Tap 1 before the physical click proceeds
                 actions.append(contentsOf: flushPendingTap1AndResetIfArmedLocked(now: now))
             }
 
@@ -665,8 +741,6 @@ final class DragEngine {
             lastKnownCursor = event.location
 
         case .keyDown, .scrollWheel, .rightMouseDown, .otherMouseDown:
-            // Immediately flush any buffered Tap 1 click BEFORE typing, scrolling, or right-clicking
-            // so tapping a text field and immediately typing NEVER loses focus!
             actions.append(contentsOf: flushPendingTap1AndResetIfArmedLocked(now: now))
 
         default:
@@ -675,7 +749,6 @@ final class DragEngine {
 
         lock.unlock()
 
-        // Always post synthetic events OUTSIDE the lock!
         if !actions.isEmpty {
             execute(actions)
         }
@@ -687,6 +760,8 @@ final class DragEngine {
 
     private func engageDragLocked(
         fingerID: Int32,
+        touchX: Float,
+        touchY: Float,
         startCursor: CGPoint,
         currentCursor: CGPoint,
         priorClickCount: Int,
@@ -694,12 +769,11 @@ final class DragEngine {
         emitInitialDragMove: Bool
     ) -> [OutgoingAction] {
         cancelTimersLocked()
-        // Discard Tap 1's buffered click completely — ZERO accidental link/button clicks!
         deferredTap1Click = nil
         deferredTap1DownPending = false
 
         let dragClickState: Int64 = (priorClickCount >= 1) ? Int64(min(priorClickCount + 1, 3)) : 1
-        state = .dragging(fingerID: fingerID, clickState: dragClickState, startTime: now)
+        state = .dragging(fingerID: fingerID, lastX: touchX, lastY: touchY, clickState: dragClickState, startTime: now)
         lastDragFrameTime = now
 
         let flags = Self.currentModifierFlags()
@@ -754,7 +828,7 @@ final class DragEngine {
         let now = CACurrentMediaTime()
 
         switch state {
-        case .dragging(_, let clickState, _):
+        case .dragging(_, _, _, let clickState, _):
             let pos = Self.queryCursorLocation()
             let flags = Self.currentModifierFlags()
             actions.append(.postMouseUp(location: pos, flags: flags, clickState: clickState))
@@ -833,11 +907,13 @@ final class DragEngine {
         var actions: [OutgoingAction] = []
         let now = CACurrentMediaTime()
         lock.lock()
-        if case .touch2Pending(let fingerID, _, _, _, let startCursor, let priorClickCount) = state {
+        if case .touch2Pending(let fingerID, let sx, let sy, _, let startCursor, let priorClickCount) = state {
             holdTimer = nil
             if activeContactCount == 1 {
                 actions.append(contentsOf: engageDragLocked(
                     fingerID: fingerID,
+                    touchX: sx,
+                    touchY: sy,
                     startCursor: startCursor,
                     currentCursor: startCursor,
                     priorClickCount: priorClickCount,
@@ -866,6 +942,10 @@ final class DragEngine {
                 postMouseEvent(type: .leftMouseUp, location: loc, flags: flags, clickState: clickState)
             case .statusChanged(let status):
                 notifyStatus(status)
+            case .touchTelemetry(let count, let source):
+                DispatchQueue.main.async { [weak self] in
+                    self?.onTouchTelemetry?(count, source)
+                }
             case .dragCompleted:
                 DispatchQueue.main.async { [weak self] in
                     self?.onDragCompleted?()
@@ -891,7 +971,7 @@ final class DragEngine {
             event.setDoubleValueField(.mouseEventPressure, value: 1.0)
         }
         event.setIntegerValueField(.eventSourceUserData, value: Self.syntheticEventTag)
-        event.post(tap: .cghidEventTap)
+        event.post(tap: activeTapLocation)
     }
 
     private func notifyStatus(_ status: DragEngineStatus) {

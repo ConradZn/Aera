@@ -12,17 +12,16 @@ struct TouchContact {
     let size: Float
     let majorAxis: Float
 
-    /// True while finger is making or maintaining capacitive contact on the trackpad surface.
-    /// Transitions to false on BreakTouch (6), LingerInRange (7), OutOfRange (8), etc.
+    /// True while finger is making (3 = MakeTouch) or maintaining (4 = Touching) capacitive contact.
+    /// Transitions to false IMMEDIATELY on BreakTouch (5), LingerInRange (6), OutOfRange (7).
     var isTouching: Bool {
-        state == 4 || state == 5
+        state == 3 || state == 4
     }
 
-    /// Conservative palm filter safe for both Apple Trackpads and OpenCore / VoodooInput
-    /// (VoodooI2C, VoodooPS2, VoodooRMI, VoodooSMBus) where size/majorAxis scales can vary.
-    /// Both AppleMultitouchDriver and VoodooI2C/VoodooPS2 already perform kernel palm rejection.
+    /// Ultra-conservative palm filter so non-Apple OpenCore I2C/PS2/RMI touchpads
+    /// (ELAN, Synaptics, ALPS, Goodix) never have real finger touches falsely rejected.
     var isLikelyPalm: Bool {
-        size > 7.5 || majorAxis > 48.0
+        size > 12.0 || majorAxis > 65.0
     }
 }
 

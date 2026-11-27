@@ -63,12 +63,15 @@ final class SettingsStore: ObservableObject {
 
     @Published var launchAtLogin: Bool = false
 
-    /// System diagnostics refreshed when opening the popover.
+    /// System diagnostics refreshed live and when opening the popover.
     @Published var isAccessibilityGranted: Bool = false
     @Published var isMacOSBuiltInDraggingEnabled: Bool = false
     @Published var isMacOSTapToClickEnabled: Bool = true
     @Published var connectedTrackpadCount: Int = 0
     @Published var liveStatus: DragEngineStatus = .idle
+    @Published var liveTouchCount: Int = 0
+    @Published var activeTouchSource: String = "Čeká na dotyk…"
+    @Published var isEventTapActive: Bool = false
     @Published var totalDragsCount: Int = 0
 
     var onConfigChanged: ((DragConfig) -> Void)?
@@ -80,7 +83,7 @@ final class SettingsStore: ObservableObject {
             doubleTapWindowSeconds: doubleTapWindowMs / 1000.0,
             dragStartDistancePt: dragStartDistancePt,
             holdToDragSeconds: holdToDragMs / 1000.0,
-            tapMaxDurationSeconds: 0.24
+            tapMaxDurationSeconds: 0.28
         )
     }
 
@@ -93,7 +96,7 @@ final class SettingsStore: ObservableObject {
             ud.set(true, forKey: Keys.preventAccidentalClick)
         }
         if ud.object(forKey: Keys.doubleTapWindowMs) == nil {
-            ud.set(190.0, forKey: Keys.doubleTapWindowMs)
+            ud.set(220.0, forKey: Keys.doubleTapWindowMs)
         }
         if ud.object(forKey: Keys.dragStartDistancePt) == nil {
             ud.set(2.5, forKey: Keys.dragStartDistancePt)
@@ -114,7 +117,7 @@ final class SettingsStore: ObservableObject {
 
     func resetDefaults() {
         preventAccidentalClick = true
-        doubleTapWindowMs = 190.0
+        doubleTapWindowMs = 220.0
         dragStartDistancePt = 2.5
         holdToDragMs = 160.0
     }
