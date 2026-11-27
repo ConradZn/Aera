@@ -14,26 +14,22 @@ struct PointerFeelConfig: Equatable {
     var mode: CursorCurveMode
     var speed: Double           // 0.4 ... 2.5 (1.00 = natural comfortable desktop speed)
     var acceleration: Double    // 0.0 ... 1.0 (0.35 = gentle Windows Precision EPP curve)
-    var smoothing: Double       // kept for UserDefaults compatibility (unused in pure kernel mode)
+    var smoothing: Double       // kept for UserDefaults compatibility
 }
 
 /// 100% Kernel-Native Trackpad Cursor Feel Engine (zero CGWarpMouseCursorPosition!).
 ///
 /// Directly configures macOS's native IOHID trackpad service (`HIDPointerResolution` +
-/// `HIDTrackpadAcceleration`) — the exact same mechanism used by LinearMouse:
-/// - Zero cursor warping, zero feedback loops, zero CPU overhead, native 120Hz smoothness
-/// - Affects ONLY trackpads (`HIDPointerAccelerationType == "HIDTrackpadAcceleration"`),
-///   leaving external USB & Bluetooth mice 100% untouched
-/// - Safely saves and restores original macOS `HIDPointerResolution` and `HIDTrackpadAcceleration`
-///   whenever disabled or when SnapDrag quits.
+/// `HIDTrackpadAcceleration`) while keeping `IOHIDEventSystemClient` strongly retained
+/// for the entire service access scope (preventing use-after-free crashes).
 final class PointerFeelEngine {
     private static let savedAccelKey = "SnapDrag.savedSystemTrackpadAccel"
     private static let savedResolutionKey = "SnapDrag.savedSystemTrackpadResolution"
 
-    private typealias CreateWithTypeFn = @convention(c) (CFAllocator?, Int32, CFDictionary?) -> Unmanaged<AnyObject>?
-    private typealias CopyServicesFn = @convention(c) (AnyObject) -> Unmanaged<CFArray>?
-    private typealias CopyPropFn = @convention(c) (AnyObject, CFString) -> Unmanaged<AnyObject>?
-    private typealias SetPropFn = @convention(c) (AnyObject, CFString, AnyObject) -> Bool
+    private typealias CreateWithTypeFn = @convention(c) (CFAllocator?, Int32, CFDictionary?) -> UnsafeMutableRawPointer?
+    private typealias CopyServicesFn = @convention(c) (UnsafeMutableRawPointer) -> Unmanaged<CFArray>?
+    private typealias CopyPropFn = @convention(c) (UnsafeMutableRawPointer, CFString) -> Unmanaged<CFTypeRef>?
+    private typealias SetPropFn = @convention(c) (UnsafeMutableRawPointer, CFString, CFTypeRef) -> Bool
 
     private var iokitHandle: UnsafeMutableRawPointer?
     private var fnCreateWithType: CreateWithTypeFn?
@@ -119,38 +115,60 @@ final class PointerFeelEngine {
         }
     }
 
-    // MARK: - Kernel Trackpad Property Control
+    // MARK: - Scoped Safe Kernel Trackpad Access (Client stays alive for entire closure!)
 
-    private func trackpadHIDServices() -> [AnyObject] {
+    private func withTrackpadServices(_ body: (_ services: [UnsafeMutableRawPointer]) -> Void) {
         guard let createWithType = fnCreateWithType,
               let copyServices = fnCopyServices,
               let copyProp = fnCopyProp else {
-            return []
+            return
         }
-        // clientType 1 = Monitor/Service access (verified writeable on macOS 13-26)
-        guard let client = createWithType(kCFAllocatorDefault, 1, nil)?.takeRetainedValue(),
-              let services = copyServices(client)?.takeRetainedValue() as? [AnyObject] else {
-            return []
+        guard let clientRaw = createWithType(kCFAllocatorDefault, 1, nil) else {
+            return
         }
-        return services.filter { svc in
-            let accelType = copyProp(svc, "HIDPointerAccelerationType" as CFString)?.takeRetainedValue() as? String ?? ""
-            return accelType == "HIDTrackpadAcceleration"
+        defer {
+            Unmanaged<AnyObject>.fromOpaque(clientRaw).release()
         }
+
+        guard let servicesCF = copyServices(clientRaw)?.takeRetainedValue() else {
+            return
+        }
+
+        let count = CFArrayGetCount(servicesCF)
+        var matched: [UnsafeMutableRawPointer] = []
+        matched.reserveCapacity(count)
+
+        for i in 0..<count {
+            guard let ptr = CFArrayGetValueAtIndex(servicesCF, i) else { continue }
+            let svc = UnsafeMutableRawPointer(mutating: ptr)
+            if let prop = copyProp(svc, "HIDPointerAccelerationType" as CFString)?.takeRetainedValue() as? String,
+               prop == "HIDTrackpadAcceleration" {
+                matched.append(svc)
+            }
+        }
+
+        // `clientRaw` and `servicesCF` stay alive across the entire `body(matched)` call!
+        body(matched)
+        _ = servicesCF
     }
 
     private func captureBaselinesIfNeeded() {
-        if let curAccel = readSystemTrackpadAcceleration(), curAccel > 0.001 {
+        if savedAccel == nil, let curAccel = readSystemTrackpadAcceleration(), curAccel > 0.001 {
             savedAccel = curAccel
             UserDefaults.standard.set(curAccel, forKey: Self.savedAccelKey)
         }
 
-        if let copyProp = fnCopyProp,
-           let first = trackpadHIDServices().first,
-           let resNum = copyProp(first, "HIDPointerResolution" as CFString)?.takeRetainedValue() as? NSNumber {
-            let resVal = resNum.int64Value
-            if resVal > 1_000_000 {
-                savedResolution = resVal
-                UserDefaults.standard.set(resVal, forKey: Self.savedResolutionKey)
+        if savedResolution == nil, let copyProp = fnCopyProp {
+            withTrackpadServices { services in
+                guard let first = services.first,
+                      let resObj = copyProp(first, "HIDPointerResolution" as CFString)?.takeRetainedValue() as? NSNumber else {
+                    return
+                }
+                let resVal = resObj.int64Value
+                if resVal > 1_000_000 {
+                    self.savedResolution = resVal
+                    UserDefaults.standard.set(resVal, forKey: Self.savedResolutionKey)
+                }
             }
         }
     }
@@ -164,23 +182,17 @@ final class PointerFeelEngine {
 
         switch config.mode {
         case .linear:
-            // HIDAccelIndex = 0: GainLinear = 1.0, Cubic = 0, Parabolic = 0 (100% pure linear!)
             targetAccel = 0.0
-            // Compensate Apple's low 0.0 baseline via kernel HIDPointerResolution so 1.00x feels natural
             speedCompensation = 1.85
 
         case .windowsPrecision:
-            // Gentle Windows-like progressive acceleration (0.0 .. 0.70, default 0.35 -> 0.245)
-            // Avoids macOS's aggressive high-speed cubic/parabolic S-curve overshoot!
             let a = min(max(config.acceleration, 0.0), 1.0)
             targetAccel = a * 0.70
             speedCompensation = 1.85 - (a * 0.75)
         }
 
-        // Higher HIDPointerResolution = slower, Lower HIDPointerResolution = faster (inversely proportional!)
         let effectiveScale = max(0.35, min(clampedSpeed * speedCompensation, 4.5))
         let targetRes = Int64((baseRes / effectiveScale).rounded())
-        // Hard safety bounds: 80 DPI .. 1200 DPI (in 16.16 fixed point)
         let safeRes = min(max(targetRes, 5_242_880), 78_643_200)
 
         writeSystemTrackpadAcceleration(targetAccel)
@@ -197,9 +209,11 @@ final class PointerFeelEngine {
 
     private func writeTrackpadResolution(_ resolution: Int64) {
         guard let setProp = fnSetProp else { return }
-        let num = NSNumber(value: resolution)
-        for svc in trackpadHIDServices() {
-            _ = setProp(svc, "HIDPointerResolution" as CFString, num)
+        let num: CFNumber = NSNumber(value: resolution)
+        withTrackpadServices { services in
+            for svc in services {
+                _ = setProp(svc, "HIDPointerResolution" as CFString, num)
+            }
         }
     }
 
