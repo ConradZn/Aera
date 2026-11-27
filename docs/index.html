@@ -182,26 +182,83 @@
       padding: 0 24px;
     }
 
-    /* Hero Section */
+    /* Hero Section — Split Icon + Description */
     .hero {
-      padding-top: 152px;
-      padding-bottom: 72px;
-      text-align: center;
+      padding-top: 148px;
+      padding-bottom: 64px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
-    .hero h1 {
-      font-size: clamp(2.45rem, 5.6vw, 4.1rem);
-      font-weight: 700;
-      letter-spacing: -0.036em;
-      line-height: 1.09;
+    .hero-split {
+      width: 100%;
       max-width: 820px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      text-align: left;
     }
 
-    .hero-blue {
-      color: var(--blue-accent);
+    .hero-icon-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .hero-icon-glow {
+      position: absolute;
+      inset: 8px;
+      border-radius: 34px;
+      background: var(--tak-akorat);
+      filter: blur(32px);
+      opacity: 0.24;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-icon {
+      position: relative;
+      z-index: 1;
+      width: 148px;
+      height: 148px;
+      display: block;
+      filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.28));
+    }
+
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--text-secondary);
+      padding: 4px 11px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      margin-bottom: 14px;
+    }
+
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #30d158;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
     }
 
     .gradient-text {
@@ -212,20 +269,25 @@
     }
 
     .hero-sub {
-      margin-top: 22px;
-      font-size: clamp(1.05rem, 1.9vw, 1.22rem);
+      margin-top: 12px;
+      font-size: clamp(0.98rem, 1.5vw, 1.08rem);
       color: var(--text-secondary);
-      max-width: 590px;
-      line-height: 1.56;
+      max-width: 540px;
+      line-height: 1.58;
     }
 
     .cta-row {
-      margin-top: 36px;
+      margin-top: 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .bottom-cta .cta-row {
       justify-content: center;
-      gap: 12px;
+      margin-top: 28px;
     }
 
     .btn-primary {
@@ -592,6 +654,21 @@
 
     @media (max-width: 760px) {
       .nav-hide-mobile { display: none; }
+      .hero-split {
+        flex-direction: column;
+        text-align: center;
+        gap: 24px;
+      }
+      .hero-content {
+        align-items: center;
+      }
+      .cta-row {
+        justify-content: center;
+      }
+      .hero-icon {
+        width: 118px;
+        height: 118px;
+      }
       .showcase-grid,
       .feature-row {
         grid-template-columns: 1fr;
@@ -601,7 +678,7 @@
         order: initial;
       }
       .hero {
-        padding-top: 116px;
+        padding-top: 112px;
       }
       .showcase {
         padding: 18px;
@@ -668,36 +745,67 @@
   </header>
 
   <main>
-    <!-- Hero (LinearMouse aesthetic) -->
+    <!-- Hero (App Icon left + concise description right) -->
     <section class="hero">
-      <h1>
-        <span data-i18n="heroPrefix">Přetahování</span> <span class="hero-blue" data-i18n="heroHighlight">Double-Tap</span><br />
-        <span class="gradient-text" data-i18n="heroLine2">Tak akorát.</span>
-      </h1>
-
-      <p class="hero-sub" data-i18n="heroSub">
-        Přesné double-tap přetahování na macOS bez 500ms zpoždění při puštění prstu —
-        přesně jako na Windows Precision Touchpadu.
-      </p>
-
-      <div class="cta-row">
-        <a href="https://github.com/ConradZn/SnapDrag/releases/latest/download/SnapDrag.dmg" class="btn-primary">
-          <span data-i18n="downloadBtn">Stáhnout</span>
-        </a>
-
-        <button id="copyCmd" class="cmd-pill" type="button" title="Kopírovat příkaz">
-          <span class="cmd-prompt">&gt;_</span>
-          <span id="cmdText">git clone https://github.com/ConradZn/SnapDrag</span>
-          <svg id="copyIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      <div class="hero-split">
+        <div class="hero-icon-wrap">
+          <div class="hero-icon-glow" aria-hidden="true"></div>
+          <svg class="hero-icon" viewBox="0 0 1024 1024" aria-label="SnapDrag Icon">
+            <defs>
+              <linearGradient id="heroBg" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#2a2a2f"/>
+                <stop offset="55%" stop-color="#1f1f23"/>
+                <stop offset="100%" stop-color="#17171b"/>
+              </linearGradient>
+              <radialGradient id="heroGlow" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stop-color="#ff3d7a" stop-opacity="0.16"/>
+                <stop offset="48%" stop-color="#614ce8" stop-opacity="0.07"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="heroS" x1="18%" y1="18%" x2="82%" y2="82%">
+                <stop offset="0%" stop-color="#ff881a"/>
+                <stop offset="50%" stop-color="#ff3377"/>
+                <stop offset="100%" stop-color="#634cf0"/>
+              </linearGradient>
+            </defs>
+            <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#heroBg)" stroke="rgba(255,255,255,0.13)" stroke-width="10"/>
+            <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#heroGlow)"/>
+            <g transform="translate(512 512) skewX(-6.5) translate(-512 -512)">
+              <path d="M 698 304 L 604 372 C 584 344 554 336 516 336 C 462 336 422 356 422 390 C 422 428 462 444 532 464 C 636 492 716 534 716 616 C 716 718 634 774 512 774 C 424 774 358 750 326 720 L 420 652 C 440 680 470 688 508 688 C 562 688 602 668 602 634 C 602 596 562 580 492 560 C 388 532 308 490 308 408 C 308 306 390 250 512 250 C 600 250 666 274 698 304 Z" fill="url(#heroS)" stroke="rgba(255,255,255,0.14)" stroke-width="4"/>
+            </g>
           </svg>
-        </button>
-      </div>
+        </div>
 
-      <p class="compat-note" data-i18n="compatNote">
-        macOS 13+ · Apple Silicon &amp; Intel · Apple Trackpad, Magic Trackpad i OpenCore (VoodooI2C / VoodooPS2 / HID)
-      </p>
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            <span data-i18n="heroBadge">v1.0 · macOS 13+ · Apple &amp; OpenCore</span>
+          </div>
+
+          <h1>
+            SnapDrag <span class="gradient-text" data-i18n="heroAccent">0 ms</span>
+          </h1>
+
+          <p class="hero-sub" data-i18n="heroSub">
+            Double-tap přetahování pro macOS bez zpoždění při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).
+          </p>
+
+          <div class="cta-row">
+            <a href="https://github.com/ConradZn/SnapDrag/releases/latest/download/SnapDrag.dmg" class="btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-i18n="downloadBtn">Stáhnout (.dmg)</span>
+            </a>
+
+            <a href="https://github.com/ConradZn/SnapDrag" target="_blank" rel="noopener noreferrer" class="cmd-pill" style="font-family:var(--font-sans);font-weight:550">
+              <span data-i18n="githubBtn">Zdrojový kód na GitHubu</span>
+            </a>
+          </div>
+        </div>
+      </div>
 
       <!-- Comparison Showcase -->
       <div class="showcase">
@@ -857,13 +965,12 @@
       cs: {
         navFeatures: 'Funkce',
         navCompat: 'Kompatibilita',
-        heroPrefix: 'Přetahování',
-        heroHighlight: 'Double-Tap',
-        heroLine2: 'Tak akorát.',
-        heroSub: 'Přesné double-tap přetahování na macOS bez 500ms zpoždění při puštění prstu — přesně jako na Windows Precision Touchpadu.',
-        downloadBtn: 'Stáhnout',
+        heroBadge: 'v1.0 · macOS 13+ · Apple & OpenCore',
+        heroAccent: '0 ms',
+        heroSub: 'Double-tap přetahování pro macOS bez zpoždění při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).',
+        downloadBtn: 'Stáhnout (.dmg)',
+        githubBtn: 'Zdrojový kód na GitHubu',
         downloadBtn2: 'Stáhnout SnapDrag',
-        compatNote: 'macOS 13+ · Apple Silicon & Intel · Apple Trackpad, Magic Trackpad i OpenCore (VoodooI2C / VoodooPS2 / HID)',
         cmpMacTitle: 'Vestavěné přetahování macOS',
         lblDrag: 'Tažení',
         lblLift: 'Zvednutí prstu',
@@ -890,13 +997,12 @@
       en: {
         navFeatures: 'Features',
         navCompat: 'Compatibility',
-        heroPrefix: 'Double-Tap',
-        heroHighlight: 'Trackpad Drag',
-        heroLine2: 'Just right.',
-        heroSub: 'Crisp Windows Precision Touchpad double-tap-and-drag on macOS. Instant 0 ms finger-lift release with zero sticky lag.',
-        downloadBtn: 'Download',
+        heroBadge: 'v1.0 · macOS 13+ · Apple & OpenCore',
+        heroAccent: '0 ms',
+        heroSub: 'Zero-delay double-tap-to-drag for macOS — just like Windows Precision Touchpad. Works on Apple Trackpads and OpenCore (VoodooI2C / VoodooPS2 / HID).',
+        downloadBtn: 'Download (.dmg)',
+        githubBtn: 'View on GitHub',
         downloadBtn2: 'Download SnapDrag',
-        compatNote: 'macOS 13+ · Apple Silicon & Intel · Apple Trackpad, Magic Trackpad & OpenCore (VoodooI2C / VoodooPS2 / HID)',
         cmpMacTitle: 'Built-in macOS Dragging',
         lblDrag: 'Dragging',
         lblLift: 'Finger lift',
@@ -944,17 +1050,6 @@
       document.documentElement.dataset.theme = next;
       document.documentElement.dataset.resolvedTheme = next;
       localStorage.setItem('snapdrag-theme', next);
-    });
-
-    const copyBtn = document.getElementById('copyCmd');
-    const cmdText = document.getElementById('cmdText');
-    copyBtn.addEventListener('click', async () => {
-      const orig = cmdText.textContent;
-      try {
-        await navigator.clipboard.writeText(orig);
-        cmdText.textContent = currentLang === 'cs' ? 'Zkopírováno!' : 'Copied!';
-        setTimeout(() => { cmdText.textContent = orig; }, 1400);
-      } catch {}
     });
 
     // Live GitHub star count fetch (falls back cleanly to "GitHub")
