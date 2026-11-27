@@ -10,6 +10,7 @@ struct DragConfig: Equatable {
     var dragStartDistancePt: Double
     var holdToDragSeconds: Double
     var tapMaxDurationSeconds: Double
+    var pointerFeel: PointerFeelConfig
 }
 
 final class SettingsStore: ObservableObject {
@@ -19,6 +20,11 @@ final class SettingsStore: ObservableObject {
         static let doubleTapWindowMs = "SnapDrag.doubleTapWindowMs"
         static let dragStartDistancePt = "SnapDrag.dragStartDistancePt"
         static let holdToDragMs = "SnapDrag.holdToDragMs"
+        static let pointerFeelEnabled = "SnapDrag.pointerFeelEnabled"
+        static let pointerCurveMode = "SnapDrag.pointerCurveMode"
+        static let pointerSpeed = "SnapDrag.pointerSpeed"
+        static let pointerAccel = "SnapDrag.pointerAccel"
+        static let pointerSmoothing = "SnapDrag.pointerSmoothing"
     }
 
     @Published var isEnabled: Bool {
@@ -61,6 +67,43 @@ final class SettingsStore: ObservableObject {
         }
     }
 
+    // MARK: - Bonus: Windows Precision Cursor Feel (OpenCore / Trackpad)
+
+    @Published var pointerFeelEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(pointerFeelEnabled, forKey: Keys.pointerFeelEnabled)
+            onConfigChanged?(currentConfig)
+        }
+    }
+
+    @Published var pointerCurveMode: CursorCurveMode {
+        didSet {
+            UserDefaults.standard.set(pointerCurveMode.rawValue, forKey: Keys.pointerCurveMode)
+            onConfigChanged?(currentConfig)
+        }
+    }
+
+    @Published var pointerSpeed: Double {
+        didSet {
+            UserDefaults.standard.set(pointerSpeed, forKey: Keys.pointerSpeed)
+            onConfigChanged?(currentConfig)
+        }
+    }
+
+    @Published var pointerAccel: Double {
+        didSet {
+            UserDefaults.standard.set(pointerAccel, forKey: Keys.pointerAccel)
+            onConfigChanged?(currentConfig)
+        }
+    }
+
+    @Published var pointerSmoothing: Double {
+        didSet {
+            UserDefaults.standard.set(pointerSmoothing, forKey: Keys.pointerSmoothing)
+            onConfigChanged?(currentConfig)
+        }
+    }
+
     @Published var launchAtLogin: Bool = false
 
     /// System diagnostics refreshed live and when opening the popover.
@@ -83,7 +126,14 @@ final class SettingsStore: ObservableObject {
             doubleTapWindowSeconds: doubleTapWindowMs / 1000.0,
             dragStartDistancePt: dragStartDistancePt,
             holdToDragSeconds: holdToDragMs / 1000.0,
-            tapMaxDurationSeconds: 0.28
+            tapMaxDurationSeconds: 0.28,
+            pointerFeel: PointerFeelConfig(
+                enabled: pointerFeelEnabled,
+                mode: pointerCurveMode,
+                speed: pointerSpeed,
+                acceleration: pointerAccel,
+                smoothing: pointerSmoothing
+            )
         )
     }
 
@@ -104,12 +154,32 @@ final class SettingsStore: ObservableObject {
         if ud.object(forKey: Keys.holdToDragMs) == nil {
             ud.set(160.0, forKey: Keys.holdToDragMs)
         }
+        if ud.object(forKey: Keys.pointerFeelEnabled) == nil {
+            ud.set(false, forKey: Keys.pointerFeelEnabled)
+        }
+        if ud.object(forKey: Keys.pointerCurveMode) == nil {
+            ud.set(CursorCurveMode.windowsPrecision.rawValue, forKey: Keys.pointerCurveMode)
+        }
+        if ud.object(forKey: Keys.pointerSpeed) == nil {
+            ud.set(1.35, forKey: Keys.pointerSpeed)
+        }
+        if ud.object(forKey: Keys.pointerAccel) == nil {
+            ud.set(0.45, forKey: Keys.pointerAccel)
+        }
+        if ud.object(forKey: Keys.pointerSmoothing) == nil {
+            ud.set(0.0, forKey: Keys.pointerSmoothing)
+        }
 
         self.isEnabled = ud.bool(forKey: Keys.isEnabled)
         self.preventAccidentalClick = ud.bool(forKey: Keys.preventAccidentalClick)
         self.doubleTapWindowMs = ud.double(forKey: Keys.doubleTapWindowMs)
         self.dragStartDistancePt = ud.double(forKey: Keys.dragStartDistancePt)
         self.holdToDragMs = ud.double(forKey: Keys.holdToDragMs)
+        self.pointerFeelEnabled = ud.bool(forKey: Keys.pointerFeelEnabled)
+        self.pointerCurveMode = CursorCurveMode(rawValue: ud.string(forKey: Keys.pointerCurveMode) ?? "") ?? .windowsPrecision
+        self.pointerSpeed = ud.double(forKey: Keys.pointerSpeed)
+        self.pointerAccel = ud.double(forKey: Keys.pointerAccel)
+        self.pointerSmoothing = ud.double(forKey: Keys.pointerSmoothing)
 
         refreshLaunchAtLoginStatus()
         refreshSystemTrackpadPreferences()
@@ -120,6 +190,13 @@ final class SettingsStore: ObservableObject {
         doubleTapWindowMs = 220.0
         dragStartDistancePt = 2.5
         holdToDragMs = 160.0
+    }
+
+    func resetPointerFeelDefaults() {
+        pointerCurveMode = .windowsPrecision
+        pointerSpeed = 1.35
+        pointerAccel = 0.45
+        pointerSmoothing = 0.0
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
