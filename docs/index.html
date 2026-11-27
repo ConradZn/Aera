@@ -677,6 +677,150 @@
       color: transparent;
     }
 
+    /* Animated Video Timeline Scrubber Card */
+    .video-mock {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0e0e11;
+      color: #f5f5f7;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .video-screen {
+      position: relative;
+      height: 118px;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 25% 30%, rgba(255, 136, 26, 0.30), transparent 55%),
+        radial-gradient(circle at 75% 70%, rgba(99, 76, 240, 0.36), transparent 60%),
+        linear-gradient(135deg, #17171d, #0c0c10);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .video-play-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .video-snap-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: rgba(48, 209, 88, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(48, 209, 88, 0.30);
+    }
+
+    .video-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scrub-bar-wrap {
+      position: relative;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .scrub-track {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .scrub-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 24%;
+      border-radius: 9999px;
+      background: var(--accent);
+      animation: videoScrubFill 4.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .scrub-thumb {
+      position: absolute;
+      top: 50%;
+      left: 24%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(255, 51, 119, 0.32), 0 2px 6px rgba(0, 0, 0, 0.5);
+      transform: translate(-50%, -50%);
+      animation: videoScrubThumb 4.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .scrub-tooltip {
+      position: absolute;
+      top: -28px;
+      left: 24%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      white-space: nowrap;
+      animation: videoScrubThumb 4.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .video-mock.user-scrubbing .scrub-fill,
+    .video-mock.user-scrubbing .scrub-thumb,
+    .video-mock.user-scrubbing .scrub-tooltip {
+      animation: none;
+    }
+
+    @keyframes videoScrubFill {
+      0%, 15%   { width: 20%; }
+      52%       { width: 74%; }
+      55%, 86%  { width: 74%; }
+      100%      { width: 20%; }
+    }
+
+    @keyframes videoScrubThumb {
+      0%, 15%   { left: 20%; }
+      52%       { left: 74%; }
+      55%, 86%  { left: 74%; }
+      100%      { left: 20%; }
+    }
+
+    .video-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
     /* Bottom CTA */
     .bottom-cta {
       text-align: center;
@@ -809,7 +953,7 @@
         <div class="slogan" data-i18n="slogan">Klepni dvakrát. Táhni. Pusť okamžitě.</div>
 
         <p class="hero-sub" data-i18n="heroSub">
-          Double-tap přetahování oken, souborů i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).
+          Double-tap přetahování oken, posouvání videí i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).
         </p>
 
         <div class="cta-row">
@@ -930,6 +1074,42 @@
       </div>
 
       <div class="feature-row reverse">
+        <div class="feature-text">
+          <h2 data-i18n="fVidTitle">Posouvání videa přesně na sekundu.</h2>
+          <p data-i18n="fVidDesc">
+            Na YouTube, Netflixu, v QuickTimu i střihových programech stačí dvakrát klepnout na osu a táhnout.
+            Jakmile zvedneš prst, video se zastaví a spustí přesně tam — žádné půlsekundové přejíždění posuvníku.
+            Klidně si to vyzkoušej přímo na ose vlevo!
+          </p>
+        </div>
+        <div class="feature-visual">
+          <div id="videoMock" class="video-mock">
+            <div class="video-screen">
+              <div class="video-play-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff">
+                  <polygon points="7 4 20 12 7 20 7 4"/>
+                </svg>
+              </div>
+              <span id="videoSnapTag" class="video-snap-tag">0 ms snap</span>
+            </div>
+            <div class="video-controls">
+              <div id="scrubWrap" class="scrub-bar-wrap" title="Zkus posunout double-tapem!">
+                <div class="scrub-track">
+                  <div id="scrubFill" class="scrub-fill"></div>
+                  <div id="scrubTooltip" class="scrub-tooltip">04:18</div>
+                  <div id="scrubThumb" class="scrub-thumb"></div>
+                </div>
+              </div>
+              <div class="video-meta">
+                <span id="videoTimeLabel">04:18 / 10:00</span>
+                <span data-i18n="vidHint">Zkus posunout osu 👆</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-row">
         <div class="feature-text">
           <h2 data-i18n="f2Title">Apple Trackpad i jakýkoliv OpenCore touchpad.</h2>
           <p data-i18n="f2Desc">
@@ -1067,7 +1247,7 @@
         navCompat: 'Kompatibilita',
         heroBadge: 'v1.3 · macOS 13+ · Apple & OpenCore',
         slogan: 'Klepni dvakrát. Táhni. Pusť okamžitě.',
-        heroSub: 'Double-tap přetahování oken, souborů i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).',
+        heroSub: 'Double-tap přetahování oken, posouvání videí i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Stáhnout (.dmg)',
         githubBtn: 'GitHub repozitář',
         downloadBtn2: 'Stáhnout SnapDrag',
@@ -1088,6 +1268,9 @@
         t3: 'Přetahování oken a souborů',
         t4: 'Bez nechtěného kliknutí na odkazy',
         t5: 'Windows Precision křivka kurzoru (OpenCore)',
+        fVidTitle: 'Posouvání videa přesně na sekundu.',
+        fVidDesc: 'Na YouTube, Netflixu, v QuickTimu i střihových programech stačí dvakrát klepnout na osu a táhnout. Jakmile zvedneš prst, video se zastaví a spustí přesně tam — žádné půlsekundové přejíždění posuvníku. Klidně si to vyzkoušej přímo na ose vlevo!',
+        vidHint: 'Zkus posunout osu 👆',
         f2Title: 'Apple Trackpad i jakýkoliv OpenCore touchpad.',
         f2Desc: 'Trojitý detekční engine kombinuje MultitouchSupport (MacBook, Magic Trackpad a VoodooInput), nativní macOS Gesture NSTouch stream a univerzální IOHID Digitizer pro I2C, PS2, USB i Bluetooth touchpady.',
         f3Title: 'Čistý Swift. Žádný balast.',
@@ -1103,7 +1286,7 @@
         navCompat: 'Compatibility',
         heroBadge: 'v1.3 · macOS 13+ · Apple & OpenCore',
         slogan: 'Double-tap. Drag. Drop instantly.',
-        heroSub: 'Zero-delay double-tap dragging for windows, files, and pixel-accurate text selection on macOS — just like Windows Precision Touchpad. Supports Apple Trackpads & OpenCore I2C / PS2 / HID touchpads.',
+        heroSub: 'Zero-delay double-tap dragging for windows, video timelines, and pixel-accurate text selection on macOS — just like Windows Precision Touchpad. Supports Apple Trackpads & OpenCore I2C / PS2 / HID touchpads.',
         downloadBtn: 'Download (.dmg)',
         githubBtn: 'GitHub Repository',
         downloadBtn2: 'Download SnapDrag',
@@ -1124,6 +1307,9 @@
         t3: 'Window & file dragging',
         t4: 'No accidental link clicks',
         t5: 'Windows Precision cursor curve (OpenCore)',
+        fVidTitle: 'Scrub videos to the exact second.',
+        fVidDesc: 'On YouTube, Netflix, QuickTime, or video editors, just double-tap the timeline and drag. The moment you lift your finger, playback snaps to that exact frame — zero 500ms overshoot. Try scrubbing the timeline on the left!',
+        vidHint: 'Try scrubbing the bar 👆',
         f2Title: 'Apple Trackpads & any OpenCore touchpad.',
         f2Desc: 'Triple touch backend combines MultitouchSupport (MacBook, Magic Trackpad & VoodooInput), native macOS Gesture NSTouch events, and a universal IOHID Digitizer engine for I2C, PS2, USB & Bluetooth touchpads.',
         f3Title: 'Pure Swift. Zero bloat.',
@@ -1165,6 +1351,65 @@
         }
       })
       .catch(() => {});
+
+    // Interactive video scrubber (lets user test double-tap scrubbing live, resumes animation after idle!)
+    (() => {
+      const videoMock = document.getElementById('videoMock');
+      const scrubWrap = document.getElementById('scrubWrap');
+      const scrubFill = document.getElementById('scrubFill');
+      const scrubThumb = document.getElementById('scrubThumb');
+      const scrubTooltip = document.getElementById('scrubTooltip');
+      const videoTimeLabel = document.getElementById('videoTimeLabel');
+      const videoSnapTag = document.getElementById('videoSnapTag');
+      let scrubbing = false;
+      let resumeTimer = null;
+
+      function formatTime(pct) {
+        const totalSec = Math.round(pct * 600); // 10:00 demo video
+        const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function updateFromClientX(clientX) {
+        const rect = scrubWrap.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const pctStr = (pct * 100).toFixed(1) + '%';
+        scrubFill.style.width = pctStr;
+        scrubThumb.style.left = pctStr;
+        scrubTooltip.style.left = pctStr;
+        const t = formatTime(pct);
+        scrubTooltip.textContent = t;
+        videoTimeLabel.textContent = `${t} / 10:00`;
+      }
+
+      scrubWrap.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        clearTimeout(resumeTimer);
+        scrubbing = true;
+        videoMock.classList.add('user-scrubbing');
+        videoSnapTag.textContent = currentLang === 'cs' ? 'Přetáčím…' : 'Scrubbing…';
+        updateFromClientX(e.clientX);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!scrubbing) return;
+        updateFromClientX(e.clientX);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!scrubbing) return;
+        scrubbing = false;
+        videoSnapTag.textContent = '0 ms ✓';
+        resumeTimer = setTimeout(() => {
+          videoMock.classList.remove('user-scrubbing');
+          scrubFill.style.width = '';
+          scrubThumb.style.left = '';
+          scrubTooltip.style.left = '';
+          videoSnapTag.textContent = '0 ms snap';
+        }, 4500);
+      });
+    })();
 
     // Subtle lightweight snowfall effect (respects prefers-reduced-motion)
     (() => {
