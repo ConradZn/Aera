@@ -18,9 +18,10 @@ typedef struct {
 } MTVector;
 
 /// Exact 64-bit macOS MultitouchSupport touch structure (96 bytes).
-/// States:
-///   0 = notTouching, 1 = notTracking, 2 = startInRange, 3 = hoverInRange,
-///   4 = makeTouch, 5 = touching, 6 = breakTouch, 7 = lingerInRange, 8 = outOfRange
+/// MTTouchState enum (0-indexed in Apple MultitouchSupport.framework):
+///   0 = NotTracking, 1 = StartInRange, 2 = HoverInRange,
+///   3 = MakeTouch (finger down!), 4 = Touching (active contact!),
+///   5 = BreakTouch (finger lifted!), 6 = LingerInRange, 7 = OutOfRange
 typedef struct {
     int32_t frame;
     double timestamp;

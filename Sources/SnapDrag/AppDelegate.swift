@@ -28,6 +28,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.settings.connectedTrackpadCount = count
         }
 
+        engine.onTouchTelemetry = { [weak self] count, source in
+            self?.settings.liveTouchCount = count
+            self?.settings.activeTouchSource = source
+        }
+
+        engine.onEventTapStateChanged = { [weak self] active in
+            self?.settings.isEventTapActive = active
+        }
+
         engine.onDragCompleted = { [weak self] in
             self?.settings.totalDragsCount += 1
         }

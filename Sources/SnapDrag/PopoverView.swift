@@ -93,6 +93,25 @@ struct PopoverView: View {
                 )
             }
 
+            // Live touch sensor telemetry bar (instantly confirms trackpad signal!)
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(settings.liveTouchCount > 0 ? Color.green : Color.secondary.opacity(0.35))
+                    .frame(width: 8, height: 8)
+                Text("Dotyk: \(settings.liveTouchCount) prstů")
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                Spacer()
+                Text(settings.activeTouchSource)
+                    .font(.system(size: 10.5))
+                    .foregroundColor(.secondary)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(Color.primary.opacity(0.05))
+            )
+
             Divider()
 
             // Main Windows Precision Mode toggle

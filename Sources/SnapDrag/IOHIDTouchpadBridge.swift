@@ -3,12 +3,10 @@ import IOKit
 import IOKit.hid
 import QuartzCore
 
-/// Fallback / companion touch backend using macOS public IOHIDManager for Digitizer Touchpads
-/// (HID Usage Page 0x0D = Digitizer, Usage 0x05 = Touch Pad).
-///
-/// This enables zero-delay Double-Tap-to-Drag on non-Apple / OpenCore touchpads that do NOT
-/// attach to AppleMultitouchDevice (e.g. generic USB/Bluetooth Windows Precision Touchpads,
-/// raw HID I2C touchpads, or legacy Hackintosh kexts without VoodooInput).
+/// Universal HID Digitizer touch backend using macOS public IOHIDManager.
+/// Inspects ALL connected HID devices (including composite I2C/USB/Bluetooth touchpads
+/// that also advertise Mouse or Keyboard primary usages alongside Digitizer TouchPad
+/// in DeviceUsagePairs) so ANY non-Apple / OpenCore touchpad works automatically.
 final class IOHIDTouchpadBridge {
     typealias FrameHandler = (_ contacts: [TouchContact], _ timestamp: Double) -> Void
 
@@ -17,8 +15,6 @@ final class IOHIDTouchpadBridge {
         var tipSwitch: Bool = false
         var x: Float = 0.5
         var y: Float = 0.5
-        var hasX: Bool = false
-        var hasY: Bool = false
     }
 
     private var manager: IOHIDManager?
@@ -43,18 +39,9 @@ final class IOHIDTouchpadBridge {
         guard manager == nil else { return }
 
         let mgr = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
-
-        // Match standard HID Precision Touchpads (Digitizer / TouchPad) and Multi-Touch Digitizers
-        let matchTouchPad: [String: Any] = [
-            kIOHIDDeviceUsagePageKey as String: kHIDPage_Digitizer,
-            kIOHIDDeviceUsageKey as String: kHIDUsage_Dig_TouchPad
-        ]
-        let matchDigitizer: [String: Any] = [
-            kIOHIDDeviceUsagePageKey as String: kHIDPage_Digitizer,
-            kIOHIDDeviceUsageKey as String: kHIDUsage_Dig_TouchScreen
-        ]
-
-        IOHIDManagerSetDeviceMatchingMultiple(mgr, [matchTouchPad, matchDigitizer] as CFArray)
+        // Match ALL HID devices so composite I2C/USB/PS2 touchpads whose PrimaryUsagePage is
+        // GenericDesktop/Mouse or Keyboard (with Digitizer TouchPad inside DeviceUsagePairs) are found!
+        IOHIDManagerSetDeviceMatching(mgr, nil)
 
         let ctx = Unmanaged.passUnretained(self).toOpaque()
         IOHIDManagerRegisterDeviceMatchingCallback(mgr, iohidDeviceMatchedCallback, ctx)
@@ -83,23 +70,30 @@ final class IOHIDTouchpadBridge {
         onDeviceCountChanged(0)
     }
 
-    fileprivate func handleDeviceMatched(_ device: IOHIDDevice) {
-        // Ignore Apple's native / VoodooInput Magic Trackpad 2 devices already handled by MultitouchSupport
-        if let product = IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String,
-           product.localizedCaseInsensitiveContains("Magic Trackpad") ||
-           product.localizedCaseInsensitiveContains("Apple Internal") {
-            return
-        }
-
-        // Ignore raw VoodooI2C / VoodooPS2 / VoodooRMI parent HID devices when they are paired
-        // with VoodooInput (which already exposes a full AppleMultitouchDevice via MultitouchSupport).
-        if let transport = IOHIDDeviceGetProperty(device, kIOHIDTransportKey as CFString) as? String,
-           transport.caseInsensitiveCompare("I2C") == .orderedSame {
-            if let voodooSupported = IOHIDDeviceGetProperty(device, "VoodooI2CServices Supported" as CFString) as? Bool,
-               voodooSupported {
-                return
+    private func isTouchpadHIDDevice(_ device: IOHIDDevice) -> Bool {
+        // Check DeviceUsagePairs for Digitizer (0x0D) + TouchPad (0x05) / TouchScreen (0x04) / Finger (0x22) / Digitizer (0x01)
+        if let pairs = IOHIDDeviceGetProperty(device, kIOHIDDeviceUsagePairsKey as CFString) as? [[String: Any]] {
+            for pair in pairs {
+                let page = (pair[kIOHIDDeviceUsagePageKey as String] as? Int) ?? 0
+                let usage = (pair[kIOHIDDeviceUsageKey as String] as? Int) ?? 0
+                if page == kHIDPage_Digitizer && (usage == kHIDUsage_Dig_TouchPad || usage == kHIDUsage_Dig_TouchScreen || usage == kHIDUsage_Dig_Finger || usage == 1) {
+                    return true
+                }
             }
         }
+
+        // Also check PrimaryUsagePage directly
+        let primaryPage = (IOHIDDeviceGetProperty(device, kIOHIDPrimaryUsagePageKey as CFString) as? Int) ?? 0
+        let primaryUsage = (IOHIDDeviceGetProperty(device, kIOHIDPrimaryUsageKey as CFString) as? Int) ?? 0
+        if primaryPage == kHIDPage_Digitizer && (primaryUsage == kHIDUsage_Dig_TouchPad || primaryUsage == kHIDUsage_Dig_TouchScreen) {
+            return true
+        }
+
+        return false
+    }
+
+    fileprivate func handleDeviceMatched(_ device: IOHIDDevice) {
+        guard isTouchpadHIDDevice(device) else { return }
 
         let ptr = Unmanaged.passUnretained(device).toOpaque()
         lock.lock()
@@ -170,13 +164,11 @@ final class IOHIDTouchpadBridge {
             case UInt32(kHIDUsage_GD_X):
                 var c = contactsByKey[currentContactID] ?? MutableContact(identifier: currentContactID)
                 c.x = normalized
-                c.hasX = true
                 contactsByKey[currentContactID] = c
                 shouldEmitFrame = true
             case UInt32(kHIDUsage_GD_Y):
                 var c = contactsByKey[currentContactID] ?? MutableContact(identifier: currentContactID)
                 c.y = 1.0 - normalized
-                c.hasY = true
                 contactsByKey[currentContactID] = c
                 shouldEmitFrame = true
             default:
@@ -186,12 +178,11 @@ final class IOHIDTouchpadBridge {
 
         var snapshot: [TouchContact] = []
         if shouldEmitFrame {
-            // Prune lifted contacts
             contactsByKey = contactsByKey.filter { $0.value.tipSwitch }
             snapshot = contactsByKey.values.map { c in
                 TouchContact(
                     identifier: c.identifier + 1000,
-                    state: 5, // Touching
+                    state: 4, // MTTouchStateTouching = 4
                     x: c.x,
                     y: c.y,
                     size: 1.0,
