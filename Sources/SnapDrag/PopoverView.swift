@@ -168,33 +168,32 @@ struct PopoverView: View {
                                 .padding(.bottom, 2)
 
                             Picker("", selection: $settings.pointerCurveMode) {
-                                Text("Windows Precision").tag(CursorCurveMode.windowsPrecision)
-                                Text("Lineární 1:1").tag(CursorCurveMode.linear)
+                                Text("Vlastní rychlost").tag(CursorCurveMode.windowsPrecision)
+                                Text("Lineární (0.0)").tag(CursorCurveMode.linear)
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
                             .controlSize(.small)
 
-                            sliderRow(
-                                title: "Rychlost kurzoru",
-                                valueText: String(format: "%.2f×", settings.pointerSpeed),
-                                value: $settings.pointerSpeed,
-                                range: 0.4...2.2,
-                                step: 0.05
-                            )
-
                             if settings.pointerCurveMode == .windowsPrecision {
                                 sliderRow(
-                                    title: "Akcelerace (Windows EPP)",
-                                    valueText: "\(Int(round(settings.pointerAccel * 100))) %",
-                                    value: $settings.pointerAccel,
-                                    range: 0.0...1.0,
+                                    title: "Rychlost & křivka trackpadu",
+                                    valueText: String(format: "%.2f", settings.pointerSpeed),
+                                    value: $settings.pointerSpeed,
+                                    range: 0.0...3.0,
                                     step: 0.05
                                 )
+
+                                HStack(spacing: 6) {
+                                    presetButton("0.5", value: 0.50)
+                                    presetButton("0.88", value: 0.875)
+                                    presetButton("1.5", value: 1.50)
+                                    presetButton("2.5", value: 2.50)
+                                }
                             }
 
                             HStack {
-                                Text("Nativní IOKit křivka • Myš beze změny")
+                                Text("Nativní IOKit • Externí myš beze změny")
                                     .font(.system(size: 10))
                                     .foregroundStyle(.secondary)
                                 Spacer()
@@ -333,6 +332,15 @@ struct PopoverView: View {
                     lineWidth: 0.75
                 )
             )
+    }
+
+    private func presetButton(_ label: String, value: Double) -> some View {
+        Button(label) {
+            settings.pointerSpeed = value
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.mini)
+        .frame(maxWidth: .infinity)
     }
 
     private func sliderRow(
