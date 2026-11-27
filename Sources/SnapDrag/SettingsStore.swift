@@ -15,6 +15,7 @@ struct DragConfig: Equatable {
 
 final class SettingsStore: ObservableObject {
     private enum Keys {
+        static let language = "SnapDrag.language"
         static let isEnabled = "SnapDrag.isEnabled"
         static let preventAccidentalClick = "SnapDrag.preventAccidentalClick"
         static let doubleTapWindowMs = "SnapDrag.doubleTapWindowMs"
@@ -25,6 +26,12 @@ final class SettingsStore: ObservableObject {
         static let pointerSpeed = "SnapDrag.pointerSpeed"
         static let pointerAccel = "SnapDrag.pointerAccel"
         static let pointerSmoothing = "SnapDrag.pointerSmoothing"
+    }
+
+    @Published var language: AppLanguage {
+        didSet {
+            UserDefaults.standard.set(language.rawValue, forKey: Keys.language)
+        }
     }
 
     @Published var isEnabled: Bool {
@@ -113,7 +120,7 @@ final class SettingsStore: ObservableObject {
     @Published var connectedTrackpadCount: Int = 0
     @Published var liveStatus: DragEngineStatus = .idle
     @Published var liveTouchCount: Int = 0
-    @Published var activeTouchSource: String = "Čeká na dotyk…"
+    @Published var activeTouchSource: String = ""
     @Published var isEventTapActive: Bool = false
     @Published var totalDragsCount: Int = 0
 
@@ -170,6 +177,7 @@ final class SettingsStore: ObservableObject {
             ud.set(0.0, forKey: Keys.pointerSmoothing)
         }
 
+        self.language = AppLanguage(rawValue: ud.string(forKey: Keys.language) ?? "") ?? .en
         self.isEnabled = ud.bool(forKey: Keys.isEnabled)
         self.preventAccidentalClick = ud.bool(forKey: Keys.preventAccidentalClick)
         self.doubleTapWindowMs = ud.double(forKey: Keys.doubleTapWindowMs)

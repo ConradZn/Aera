@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="cs-CZ" data-theme="system">
+<html lang="en" data-theme="system">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SnapDrag — Klepni dvakrát. Táhni. Pusť okamžitě.</title>
-  <meta name="description" content="Okamžité double-tap přetahování pro macOS a OpenCore bez 500ms zpoždění při puštění prstu — přesně jako na Windows Precision Touchpadu." />
+  <title>SnapDrag — Double-tap. Drag. Drop instantly.</title>
+  <meta name="description" content="Zero-delay double-tap-to-drag for macOS & OpenCore — just like Windows Precision Touchpad. Instant 0 ms release for windows, video timelines, and text selection." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <style>
@@ -124,6 +124,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       border: none;
       background: transparent;
       color: var(--text-secondary);
@@ -136,6 +137,47 @@
       transition: color 0.18s ease, background-color 0.18s ease;
     }
     .icon-btn:hover { color: var(--text); background: var(--surface-subtle); }
+
+    /* Language dropdown menu */
+    .lang-wrap { position: relative; }
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 146px;
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(28px) saturate(2.1);
+      -webkit-backdrop-filter: blur(28px) saturate(2.1);
+      box-shadow: var(--shadow-md);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 60;
+    }
+    .lang-menu.open { display: flex; }
+    .lang-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.14s ease;
+    }
+    .lang-opt:hover { background: var(--surface-subtle); }
+    .lang-opt.active { font-weight: 650; background: var(--surface-subtle); }
+    .lang-code { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
 
     main { max-width: 980px; margin: 0 auto; padding: 0 24px; }
 
@@ -893,8 +935,8 @@
       </a>
 
       <div class="nav-right">
-        <a href="#test" class="nav-link nav-hide-mobile" data-i18n="navTest">Test</a>
-        <a href="#compatibility" class="nav-link nav-hide-mobile" data-i18n="navCompat">Kompatibilita</a>
+        <a href="#test" class="nav-link nav-hide-mobile" data-i18n="navTest">Live Test</a>
+        <a href="#compatibility" class="nav-link nav-hide-mobile" data-i18n="navCompat">Compatibility</a>
 
         <a href="https://github.com/ConradZn/SnapDrag" target="_blank" rel="noopener noreferrer" class="github-pill">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -903,14 +945,31 @@
           <span id="ghStars">GitHub</span>
         </a>
 
-        <button id="themeToggle" class="icon-btn" type="button" title="Motiv" aria-label="Motiv">
+        <button id="themeToggle" class="icon-btn" type="button" title="Theme" aria-label="Theme">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
           </svg>
         </button>
 
-        <button id="langToggle" class="icon-btn" type="button" title="Jazyk">CS</button>
+        <div class="lang-wrap">
+          <button id="langToggle" class="icon-btn" type="button" title="Language" aria-haspopup="menu" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+              <path d="M2 12h20"/>
+            </svg>
+            <span id="langCodeLabel">EN</span>
+          </button>
+          <div id="langMenu" class="lang-menu" role="menu">
+            <button class="lang-opt active" data-lang="en" role="menuitem"><span>English</span><span class="lang-code">EN</span></button>
+            <button class="lang-opt" data-lang="cs" role="menuitem"><span>Čeština</span><span class="lang-code">CS</span></button>
+            <button class="lang-opt" data-lang="sk" role="menuitem"><span>Slovenčina</span><span class="lang-code">SK</span></button>
+            <button class="lang-opt" data-lang="de" role="menuitem"><span>Deutsch</span><span class="lang-code">DE</span></button>
+            <button class="lang-opt" data-lang="es" role="menuitem"><span>Español</span><span class="lang-code">ES</span></button>
+            <button class="lang-opt" data-lang="it" role="menuitem"><span>Italiano</span><span class="lang-code">IT</span></button>
+          </div>
+        </div>
       </div>
     </nav>
   </header>
@@ -1192,18 +1251,286 @@
     let offsetX = 0, offsetY = 0;
     let dragStartMs = 0;
     let dragCount = 0;
-    let currentLang = 'cs';
+    let currentLang = 'en';
+
+    const translations = {
+      en: {
+        pageTitle: 'SnapDrag — Double-tap. Drag. Drop instantly.',
+        navTest: 'Live Test',
+        navCompat: 'Compatibility',
+        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        slogan: 'Double-tap. Drag. Drop instantly.',
+        heroSub: 'Zero-delay double-tap dragging for windows, video timelines, and pixel-accurate text selection on macOS — just like Windows Precision Touchpad. Supports Apple Trackpads & OpenCore I2C / PS2 / HID touchpads.',
+        downloadBtn: 'Download (.dmg)',
+        githubBtn: 'GitHub Repository',
+        downloadBtn2: 'Download SnapDrag',
+        animLabel: 'See the difference',
+        cmpMacTitle: 'Built-in macOS',
+        cmpMacDesc: 'After lifting your finger, macOS keeps holding the window for half a second before releasing.',
+        cmpTapDesc: 'Lift your finger → the window drops the exact millisecond contact breaks.',
+        pgTitle: 'Live Double-Tap Drag Test',
+        pgSub: 'Double-tap and drag the card below to feel instant 0 ms release right in your browser.',
+        pgReady: 'State: Ready',
+        pgDragging: 'State: DRAGGING',
+        pgDropped: 'State: Dropped instantly!',
+        pgCountPrefix: 'Drags: ',
+        pgBoxText: 'Double-tap and drag me anywhere on the grid. Lift your finger to drop immediately.',
+        pgTextTitle: 'Precision text selection test',
+        pgTextBody: 'Double-tap drag to highlight this sentence — selection stops the exact instant you lift your finger (0 ms). Double-tap selects a word, triple-tap a paragraph.',
+        f1Title: 'Not just windows. Effortless, pinpoint text selection.',
+        f1Desc: 'With macOS built-in dragging, text selection keeps stretching or deselects for half a second after lifting your finger. SnapDrag stops selecting the exact millisecond you lift — while keeping double-click word selection, triple-click paragraphs, and accidental-click protection intact.',
+        t1: 'Pinpoint text selection (0 ms)',
+        t2: 'Double-click word · Triple-click paragraph',
+        t3: 'Window & file dragging',
+        t4: 'No accidental link clicks',
+        t5: 'Windows Precision cursor (Experimental · OpenCore only)',
+        fVidTitle: 'Scrub videos to the exact second.',
+        fVidDesc: 'On YouTube, Netflix, QuickTime, or video editors, just double-tap the timeline and drag. The moment you lift your finger, playback snaps to that exact frame — zero 500ms overshoot. Try scrubbing the timeline on the left!',
+        vidHint: 'Try scrubbing the bar 👆',
+        vidScrubbing: 'Scrubbing…',
+        f2Title: 'Apple Trackpads & any OpenCore touchpad.',
+        f2Desc: 'Triple touch backend combines MultitouchSupport (MacBook, Magic Trackpad & VoodooInput), native macOS Gesture NSTouch events, and a universal IOHID Digitizer engine for I2C, PS2, USB & Bluetooth touchpads.',
+        f3Title: 'Pure Swift. Zero bloat.',
+        f3Desc: 'No Electron, no telemetry, no Dock icon. Lives quietly in the menu bar with a live touch indicator, Windows Precision mode against accidental clicks, and a stuck-button watchdog.',
+        s1: 'Release delay',
+        s2: 'Binary size',
+        s3: 'Touch backends',
+        ctaTitle: 'Installed in 10 seconds.',
+        ctaSub: 'Download SnapDrag.dmg, move to Applications, and enable Accessibility.'
+      },
+      cs: {
+        pageTitle: 'SnapDrag — Klepni dvakrát. Táhni. Pusť okamžitě.',
+        navTest: 'Test',
+        navCompat: 'Kompatibilita',
+        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        slogan: 'Klepni dvakrát. Táhni. Pusť okamžitě.',
+        heroSub: 'Double-tap přetahování oken, posouvání videí i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).',
+        downloadBtn: 'Stáhnout (.dmg)',
+        githubBtn: 'GitHub repozitář',
+        downloadBtn2: 'Stáhnout SnapDrag',
+        animLabel: 'Rozdíl v praxi',
+        cmpMacTitle: 'Vestavěné macOS',
+        cmpMacDesc: 'Po zvednutí prstu se okno ještě půl sekundy lepí na kurzor a cukne dál, než pustí.',
+        cmpTapDesc: 'Zvedneš prst → okno se pustí ve stejnou milisekundu. Kurzor je ihned volný.',
+        pgTitle: 'Živý test double-tap tažení',
+        pgSub: 'Zkus dvakrát klepnout na kartu níže a přetáhnout ji — hned uvidíš, jak SnapDrag reaguje.',
+        pgReady: 'Stav: Připraveno',
+        pgDragging: 'Stav: TAŽENÍ AKTIVNÍ',
+        pgDropped: 'Stav: Puštěno okamžitě!',
+        pgCountPrefix: 'Tažení: ',
+        pgBoxText: 'Klepni dvakrát a přetáhni mě kamkoli po ploše. Při zvednutí prstu pustím okamžitě.',
+        pgTextTitle: 'Test přesného označování textu',
+        pgTextBody: 'Zkus double-tapem plynule označit tuhle větu — výběr skončí přesně tam, kde zvedneš prst (0 ms), bez cuknutí. Dvojklik vybere slovo, trojklik odstavec.',
+        f1Title: 'Nejen okna. I dokonale přesné označování textu.',
+        f1Desc: 'Na vestavěném macOS přetahování se výběr textu po zvednutí prstu ještě půl sekundy natahuje nebo odznačí. Se SnapDragem končí označování přesně v milisekundě, kdy zvedneš prst — a přirozeně funguje i dvojklik na slovo, trojklik na odstavec a Windows režim bez nechtěného kliku na odkazy.',
+        t1: 'Přesné označování textu (0 ms)',
+        t2: 'Dvojklik na slovo · Trojklik na odstavec',
+        t3: 'Přetahování oken a souborů',
+        t4: 'Bez nechtěného kliknutí na odkazy',
+        t5: 'Windows Precision kurzor (Experimental · jen OpenCore)',
+        fVidTitle: 'Posouvání videa přesně na sekundu.',
+        fVidDesc: 'Na YouTube, Netflixu, v QuickTimu i střihových programech stačí dvakrát klepnout na osu a táhnout. Jakmile zvedneš prst, video se zastaví a spustí přesně tam — žádné půlsekundové přejíždění posuvníku. Klidně si to vyzkoušej přímo na ose vlevo!',
+        vidHint: 'Zkus posunout osu 👆',
+        vidScrubbing: 'Přetáčím…',
+        f2Title: 'Apple Trackpad i jakýkoliv OpenCore touchpad.',
+        f2Desc: 'Trojitý detekční engine kombinuje MultitouchSupport (MacBook, Magic Trackpad a VoodooInput), nativní macOS Gesture NSTouch stream a univerzální IOHID Digitizer pro I2C, PS2, USB i Bluetooth touchpady.',
+        f3Title: 'Čistý Swift. Žádný balast.',
+        f3Desc: 'Bez Electronu, bez telemetrie, bez ikony v Docku. Běží tiše v horní liště s živým indikátorem dotyků, Windows režimem proti nechtěným klikům a watchdogem proti zaseknutí tlačítka.',
+        s1: 'Zpoždění puštění',
+        s2: 'Velikost binárky',
+        s3: 'Touch backendy',
+        ctaTitle: 'Nainstalováno za 10 sekund.',
+        ctaSub: 'Stáhni SnapDrag.dmg, přetáhni do Aplikací a povol Zpřístupnění.'
+      },
+      sk: {
+        pageTitle: 'SnapDrag — Klepni dvakrát. Ťahaj. Pusť okamžite.',
+        navTest: 'Živý test',
+        navCompat: 'Kompatibilita',
+        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        slogan: 'Klepni dvakrát. Ťahaj. Pusť okamžite.',
+        heroSub: 'Double-tap ťahanie okien, pretáčanie videí aj presné označovanie textu pre macOS s 0 ms oneskorením pri pustení prsta — presne ako na Windows Precision Touchpade. Funguje na Apple Trackpade aj OpenCore (VoodooI2C / VoodooPS2 / HID).',
+        downloadBtn: 'Stiahnuť (.dmg)',
+        githubBtn: 'GitHub repozitár',
+        downloadBtn2: 'Stiahnuť SnapDrag',
+        animLabel: 'Rozdiel v praxi',
+        cmpMacTitle: 'Vstavané macOS',
+        cmpMacDesc: 'Po zdvihnutí prsta sa okno ešte pol sekundy lepí na kurzor a posunie sa ďalej, než pustí.',
+        cmpTapDesc: 'Zdvihneš prst → okno sa pustí v tú istú milisekundu. Kurzor je ihneď voľný.',
+        pgTitle: 'Živý test double-tap ťahania',
+        pgSub: 'Skús dvakrát klepnúť na kartu nižšie a potiahnuť ju — hneď uvidíš, ako SnapDrag reaguje.',
+        pgReady: 'Stav: Pripravené',
+        pgDragging: 'Stav: ŤAHANIE AKTÍVNE',
+        pgDropped: 'Stav: Pustené okamžite!',
+        pgCountPrefix: 'Ťahania: ',
+        pgBoxText: 'Klepni dvakrát a potiahni ma kamkoľvek po ploche. Po zdvihnutí prsta pustím okamžite.',
+        pgTextTitle: 'Test presného označovania textu',
+        pgTextBody: 'Skús double-tapom plynulo označiť túto vetu — výber skončí presne tam, kde zdvihneš prst (0 ms). Dvojklik vyberie slovo, trojklik odsek.',
+        f1Title: 'Nielen okná. Aj dokonale presné označovanie textu.',
+        f1Desc: 'Pri vstavanom macOS ťahaní sa výber textu po zdvihnutí prsta ešte pol sekundy naťahuje alebo odznačí. So SnapDragom končí označovanie presne v milisekunde, keď zdvihneš prst — a prirodzene funguje aj dvojklik na slovo, trojklik na odsek a ochrana pred nechceným kliknutím.',
+        t1: 'Presné označovanie textu (0 ms)',
+        t2: 'Dvojklik na slovo · Trojklik na odsek',
+        t3: 'Ťahanie okien a súborov',
+        t4: 'Bez nechceného kliknutia na odkazy',
+        t5: 'Windows Precision kurzor (Experimental · len OpenCore)',
+        fVidTitle: 'Pretáčanie videa presne na sekundu.',
+        fVidDesc: 'Na YouTube, Netflixe, v QuickTime aj strihových programoch stačí dvakrát klepnúť na os a ťahať. Hneď ako zdvihneš prst, video sa zastaví presne na tom mieste — žiadne polsekundové prechádzanie. Skús si to priamo na osi vľavo!',
+        vidHint: 'Skús posunúť os 👆',
+        vidScrubbing: 'Pretáčam…',
+        f2Title: 'Apple Trackpad aj akýkoľvek OpenCore touchpad.',
+        f2Desc: 'Trojitý detekčný engine kombinuje MultitouchSupport (MacBook, Magic Trackpad a VoodooInput), natívny macOS Gesture NSTouch stream a univerzálny IOHID Digitizer pre I2C, PS2, USB aj Bluetooth touchpady.',
+        f3Title: 'Čistý Swift. Žiadny balast.',
+        f3Desc: 'Bez Electronu, bez telemetrie, bez ikony v Docku. Beží ticho v hornej lište so živým indikátorom dotykov, Windows režimom a watchdogom proti zaseknutiu tlačidla.',
+        s1: 'Oneskorenie pustenia',
+        s2: 'Veľkosť aplikácie',
+        s3: 'Touch backendy',
+        ctaTitle: 'Nainštalované za 10 sekúnd.',
+        ctaSub: 'Stiahni SnapDrag.dmg, presuň do Aplikácií a povoľ Prístupnosť.'
+      },
+      de: {
+        pageTitle: 'SnapDrag — Doppeltippen. Ziehen. Sofort loslassen.',
+        navTest: 'Live-Test',
+        navCompat: 'Kompatibilität',
+        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        slogan: 'Doppeltippen. Ziehen. Sofort loslassen.',
+        heroSub: 'Verzögerungsfreies Doppeltipp-Ziehen für Fenster, Video-Timelines und präzise Textauswahl unter macOS — genau wie auf einem Windows Precision Touchpad. Unterstützt Apple Trackpads & OpenCore (VoodooI2C / VoodooPS2 / HID).',
+        downloadBtn: 'Laden (.dmg)',
+        githubBtn: 'GitHub-Repository',
+        downloadBtn2: 'SnapDrag laden',
+        animLabel: 'Der Unterschied',
+        cmpMacTitle: 'macOS Standard',
+        cmpMacDesc: 'Nach dem Abheben des Fingers klebt das Fenster noch eine halbe Sekunde am Zeiger.',
+        cmpTapDesc: 'Finger anheben → das Fenster wird in derselben Millisekunde losgelassen.',
+        pgTitle: 'Live-Test für Doppeltipp-Ziehen',
+        pgSub: 'Tippe doppelt auf die Karte unten und ziehe sie — spüre das sofortige 0-ms-Loslassen direkt im Browser.',
+        pgReady: 'Status: Bereit',
+        pgDragging: 'Status: ZIEHEN AKTIV',
+        pgDropped: 'Status: Sofort losgelassen!',
+        pgCountPrefix: 'Züge: ',
+        pgBoxText: 'Doppeltippen und irgendwohin ziehen. Beim Anheben des Fingers lasse ich sofort los.',
+        pgTextTitle: 'Präziser Textauswahl-Test',
+        pgTextBody: 'Markiere diesen Satz per Doppeltipp-Ziehen — die Auswahl endet exakt beim Anheben (0 ms). Doppelklick wählt ein Wort, Dreifachklick einen Absatz.',
+        f1Title: 'Nicht nur Fenster. Auch punktgenaue Textauswahl.',
+        f1Desc: 'Mit macOS-Standardziehen dehnt sich die Textauswahl nach dem Loslassen oft noch 500 ms weiter. SnapDrag stoppt auf die Millisekunde genau — inklusive Doppelklick-Wortwahl, Dreifachklick-Absatz und Schutz vor Fehlklicks auf Links.',
+        t1: 'Punktgenaue Textauswahl (0 ms)',
+        t2: 'Doppelklick Wort · Dreifachklick Absatz',
+        t3: 'Fenster & Dateien ziehen',
+        t4: 'Keine Fehlklicks auf Links',
+        t5: 'Windows Precision Cursor (Experimental · nur OpenCore)',
+        fVidTitle: 'Videos auf die Sekunde genau spulen.',
+        fVidDesc: 'Auf YouTube, Netflix, in QuickTime oder Video-Editoren einfach doppelt auf die Zeitleiste tippen und ziehen. Sobald du den Finger hebst, rastet das Video exakt dort ein — ohne Nachlaufen. Probier es links direkt aus!',
+        vidHint: 'Leiste ziehen 👆',
+        vidScrubbing: 'Spule…',
+        f2Title: 'Apple Trackpads & jedes OpenCore-Touchpad.',
+        f2Desc: 'Dreifache Touch-Engine aus MultitouchSupport (MacBook, Magic Trackpad & VoodooInput), nativem macOS Gesture-NSTouch und universellem IOHID Digitizer für I2C-, PS2-, USB- & Bluetooth-Touchpads.',
+        f3Title: 'Reines Swift. Kein Ballast.',
+        f3Desc: 'Kein Electron, keine Telemetrie, kein Dock-Icon. Läuft unauffällig in der Menüleiste mit Live-Touch-Anzeige, Windows-Modus und Watchdog gegen hängende Tasten.',
+        s1: 'Verzögerung',
+        s2: 'App-Größe',
+        s3: 'Touch-Backends',
+        ctaTitle: 'In 10 Sekunden startklar.',
+        ctaSub: 'SnapDrag.dmg laden, in Programme ziehen und Bedienungshilfen erlauben.'
+      },
+      es: {
+        pageTitle: 'SnapDrag — Doble toque. Arrastra. Suelta al instante.',
+        navTest: 'Prueba en vivo',
+        navCompat: 'Compatibilidad',
+        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        slogan: 'Doble toque. Arrastra. Suelta al instante.',
+        heroSub: 'Arrastre con doble toque sin retraso para ventanas, líneas de tiempo de vídeo y selección precisa de texto en macOS — exactamente como en Windows Precision Touchpad. Compatible con Apple Trackpads y OpenCore (VoodooI2C / VoodooPS2 / HID).',
+        downloadBtn: 'Descargar (.dmg)',
+        githubBtn: 'Repositorio GitHub',
+        downloadBtn2: 'Descargar SnapDrag',
+        animLabel: 'Mira la diferencia',
+        cmpMacTitle: 'macOS integrado',
+        cmpMacDesc: 'Al levantar el dedo, macOS sigue sujetando la ventana medio segundo más antes de soltarla.',
+        cmpTapDesc: 'Levantas el dedo → la ventana se suelta en el mismo milisegundo. Cursor libre al instante.',
+        pgTitle: 'Prueba en vivo de arrastre',
+        pgSub: 'Haz doble toque en la tarjeta de abajo y arrástrala para sentir los 0 ms de respuesta al soltar.',
+        pgReady: 'Estado: Listo',
+        pgDragging: 'Estado: ARRASTRANDO',
+        pgDropped: 'Estado: ¡Soltado al instante!',
+        pgCountPrefix: 'Arrastres: ',
+        pgBoxText: 'Haz doble toque y arrástrame por el área. Al levantar el dedo suelto inmediatamente.',
+        pgTextTitle: 'Prueba de selección de texto',
+        pgTextBody: 'Prueba a seleccionar esta frase con doble toque — la selección se detiene justo al levantar el dedo (0 ms). Doble clic selecciona una palabra, triple un párrafo.',
+        f1Title: 'No solo ventanas. Selección de texto milimétrica.',
+        f1Desc: 'Con el arrastre integrado de macOS, la selección de texto sigue moviéndose medio segundo tras levantar el dedo. SnapDrag se detiene en el milisegundo exacto, manteniendo doble clic, triple clic y protección contra clics accidentales.',
+        t1: 'Selección de texto precisa (0 ms)',
+        t2: 'Doble clic palabra · Triple clic párrafo',
+        t3: 'Arrastre de ventanas y archivos',
+        t4: 'Sin clics accidentales en enlaces',
+        t5: 'Cursor Windows Precision (Experimental · solo OpenCore)',
+        fVidTitle: 'Adelanta vídeos al segundo exacto.',
+        fVidDesc: 'En YouTube, Netflix, QuickTime o editores de vídeo, solo haz doble toque en la barra y arrastra. En cuanto levantas el dedo, el vídeo queda exactamente en ese fotograma sin pasarse. ¡Pruébalo en la barra de la izquierda!',
+        vidHint: 'Prueba a mover la barra 👆',
+        vidScrubbing: 'Moviendo…',
+        f2Title: 'Apple Trackpads y cualquier touchpad OpenCore.',
+        f2Desc: 'Motor triple que combina MultitouchSupport (MacBook, Magic Trackpad y VoodooInput), eventos nativos Gesture NSTouch de macOS y un backend universal IOHID Digitizer para touchpads I2C, PS2, USB y Bluetooth.',
+        f3Title: 'Swift puro. Sin peso extra.',
+        f3Desc: 'Sin Electron, sin telemetría, sin icono en el Dock. Vive discretamente en la barra de menús con indicador táctil en vivo, modo Windows y protección contra botones atascados.',
+        s1: 'Retraso al soltar',
+        s2: 'Tamaño binario',
+        s3: 'Motores táctiles',
+        ctaTitle: 'Listo en 10 segundos.',
+        ctaSub: 'Descarga SnapDrag.dmg, muévelo a Aplicaciones y activa Accesibilidad.'
+      },
+      it: {
+        pageTitle: 'SnapDrag — Doppio tocco. Trascina. Rilascia all’istante.',
+        navTest: 'Test dal vivo',
+        navCompat: 'Compatibilità',
+        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        slogan: 'Doppio tocco. Trascina. Rilascia all’istante.',
+        heroSub: 'Trascinamento con doppio tocco senza ritardo per finestre, timeline video e selezione precisa del testo su macOS — proprio come su Windows Precision Touchpad. Supporta Apple Trackpad e OpenCore (VoodooI2C / VoodooPS2 / HID).',
+        downloadBtn: 'Scarica (.dmg)',
+        githubBtn: 'Repository GitHub',
+        downloadBtn2: 'Scarica SnapDrag',
+        animLabel: 'Vedi la differenza',
+        cmpMacTitle: 'macOS integrato',
+        cmpMacDesc: 'Dopo aver alzato il dito, macOS continua a tenere la finestra per mezzo secondo prima di rilasciarla.',
+        cmpTapDesc: 'Alzi il dito → la finestra viene rilasciata nello stesso millisecondo. Cursore subito libero.',
+        pgTitle: 'Test dal vivo del trascinamento',
+        pgSub: 'Fai doppio tocco sulla scheda qui sotto e trascinala per provare il rilascio istantaneo a 0 ms.',
+        pgReady: 'Stato: Pronto',
+        pgDragging: 'Stato: TRASCINAMENTO',
+        pgDropped: 'Stato: Rilasciato all’istante!',
+        pgCountPrefix: 'Trascinamenti: ',
+        pgBoxText: 'Fai doppio tocco e trascinami ovunque sulla griglia. Appena alzi il dito rilascio subito.',
+        pgTextTitle: 'Test selezione del testo',
+        pgTextBody: 'Prova a selezionare questa frase con doppio tocco — la selezione si ferma esattamente quando alzi il dito (0 ms). Doppio clic parola, triplo paragrafo.',
+        f1Title: 'Non solo finestre. Selezione del testo millimetrica.',
+        f1Desc: 'Con il trascinamento integrato di macOS la selezione del testo continua a muoversi per mezzo secondo dopo il rilascio. SnapDrag si ferma al millisecondo esatto, mantenendo doppio clic, triplo clic e protezione dai clic accidentali.',
+        t1: 'Selezione testo precisa (0 ms)',
+        t2: 'Doppio clic parola · Triplo clic paragrafo',
+        t3: 'Trascinamento finestre e file',
+        t4: 'Nessun clic accidentale sui link',
+        t5: 'Cursore Windows Precision (Experimental · solo OpenCore)',
+        fVidTitle: 'Scorri i video al secondo esatto.',
+        fVidDesc: 'Su YouTube, Netflix, QuickTime o editor video basta fare doppio tocco sulla barra e trascinare. Appena alzi il dito, il video si ferma esattamente su quel fotogramma senza slittare. Provalo subito sulla barra a sinistra!',
+        vidHint: 'Prova a scorrere la barra 👆',
+        vidScrubbing: 'Scorrimento…',
+        f2Title: 'Apple Trackpad e qualsiasi touchpad OpenCore.',
+        f2Desc: 'Triplo motore touch che combina MultitouchSupport (MacBook, Magic Trackpad e VoodooInput), eventi nativi Gesture NSTouch di macOS e un backend universale IOHID Digitizer per touchpad I2C, PS2, USB e Bluetooth.',
+        f3Title: 'Swift puro. Zero zavorra.',
+        f3Desc: 'Nessun Electron, nessuna telemetria, nessuna icona nel Dock. Vive nella barra dei menu con indicatore touch dal vivo, modalità Windows e watchdog anti-blocco.',
+        s1: 'Ritardo rilascio',
+        s2: 'Dimensione app',
+        s3: 'Backend touch',
+        ctaTitle: 'Pronto in 10 secondi.',
+        ctaSub: 'Scarica SnapDrag.dmg, spostalo in Applicazioni e attiva Accessibilità.'
+      }
+    };
 
     function setPgState(kind) {
+      const tr = translations[currentLang] || translations.en;
       pgStatus.classList.remove('active', 'dropped');
       if (kind === 'dragging') {
         pgStatus.classList.add('active');
-        pgStatus.textContent = currentLang === 'cs' ? 'Stav: TAŽENÍ AKTIVNÍ' : 'State: DRAGGING';
+        pgStatus.textContent = tr.pgDragging;
       } else if (kind === 'dropped') {
         pgStatus.classList.add('dropped');
-        pgStatus.textContent = currentLang === 'cs' ? 'Stav: Puštěno okamžitě!' : 'State: Dropped instantly!';
+        pgStatus.textContent = tr.pgDropped;
       } else {
-        pgStatus.textContent = currentLang === 'cs' ? 'Stav: Připraveno' : 'State: Ready';
+        pgStatus.textContent = tr.pgReady;
       }
     }
 
@@ -1236,104 +1563,55 @@
       dragCount += 1;
       box.classList.remove('dragging');
       pgDuration.textContent = Math.round(performance.now() - dragStartMs) + ' ms';
-      pgCount.textContent = (currentLang === 'cs' ? 'Tažení: ' : 'Drags: ') + dragCount;
+      pgCount.textContent = (translations[currentLang].pgCountPrefix) + dragCount;
       setPgState('dropped');
     });
 
-    // --- Translations (CS / EN) ---
-    const translations = {
-      cs: {
-        navTest: 'Test',
-        navCompat: 'Kompatibilita',
-        heroBadge: 'v1.4 · macOS 13+ · Apple & OpenCore',
-        slogan: 'Klepni dvakrát. Táhni. Pusť okamžitě.',
-        heroSub: 'Double-tap přetahování oken, posouvání videí i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).',
-        downloadBtn: 'Stáhnout (.dmg)',
-        githubBtn: 'GitHub repozitář',
-        downloadBtn2: 'Stáhnout SnapDrag',
-        animLabel: 'Rozdíl v praxi',
-        cmpMacTitle: 'Vestavěné macOS',
-        cmpMacDesc: 'Po zvednutí prstu se okno ještě půl sekundy lepí na kurzor a cukne dál, než pustí.',
-        cmpTapDesc: 'Zvedneš prst → okno se pustí ve stejnou milisekundu. Kurzor je ihned volný.',
-        pgTitle: 'Živý test double-tap tažení',
-        pgSub: 'Zkus dvakrát klepnout na kartu níže a přetáhnout ji — hned uvidíš, jak SnapDrag reaguje.',
-        pgReady: 'Stav: Připraveno',
-        pgBoxText: 'Klepni dvakrát a přetáhni mě kamkoli po ploše. Při zvednutí prstu pustím okamžitě.',
-        pgTextTitle: 'Test přesného označování textu',
-        pgTextBody: 'Zkus double-tapem plynule označit tuhle větu — výběr skončí přesně tam, kde zvedneš prst (0 ms), bez cuknutí. Dvojklik vybere slovo, trojklik odstavec.',
-        f1Title: 'Nejen okna. I dokonale přesné označování textu.',
-        f1Desc: 'Na vestavěném macOS přetahování se výběr textu po zvednutí prstu ještě půl sekundy natahuje nebo odznačí. Se SnapDragem končí označování přesně v milisekundě, kdy zvedneš prst — a přirozeně funguje i dvojklik na slovo, trojklik na odstavec a Windows režim bez nechtěného kliku na odkazy.',
-        t1: 'Přesné označování textu (0 ms)',
-        t2: 'Dvojklik na slovo · Trojklik na odstavec',
-        t3: 'Přetahování oken a souborů',
-        t4: 'Bez nechtěného kliknutí na odkazy',
-        t5: 'Windows Precision kurzor (Experimental · jen OpenCore)',
-        fVidTitle: 'Posouvání videa přesně na sekundu.',
-        fVidDesc: 'Na YouTube, Netflixu, v QuickTimu i střihových programech stačí dvakrát klepnout na osu a táhnout. Jakmile zvedneš prst, video se zastaví a spustí přesně tam — žádné půlsekundové přejíždění posuvníku. Klidně si to vyzkoušej přímo na ose vlevo!',
-        vidHint: 'Zkus posunout osu 👆',
-        f2Title: 'Apple Trackpad i jakýkoliv OpenCore touchpad.',
-        f2Desc: 'Trojitý detekční engine kombinuje MultitouchSupport (MacBook, Magic Trackpad a VoodooInput), nativní macOS Gesture NSTouch stream a univerzální IOHID Digitizer pro I2C, PS2, USB i Bluetooth touchpady.',
-        f3Title: 'Čistý Swift. Žádný balast.',
-        f3Desc: 'Bez Electronu, bez telemetrie, bez ikony v Docku. Běží tiše v horní liště s živým indikátorem dotyků, Windows režimem proti nechtěným klikům a watchdogem proti zaseknutí tlačítka.',
-        s1: 'Zpoždění puštění',
-        s2: 'Velikost binárky',
-        s3: 'Touch backendy',
-        ctaTitle: 'Nainstalováno za 10 sekund.',
-        ctaSub: 'Stáhni SnapDrag.dmg, přetáhni do Aplikací a povol Zpřístupnění.'
-      },
-      en: {
-        navTest: 'Live Test',
-        navCompat: 'Compatibility',
-        heroBadge: 'v1.4 · macOS 13+ · Apple & OpenCore',
-        slogan: 'Double-tap. Drag. Drop instantly.',
-        heroSub: 'Zero-delay double-tap dragging for windows, video timelines, and pixel-accurate text selection on macOS — just like Windows Precision Touchpad. Supports Apple Trackpads & OpenCore I2C / PS2 / HID touchpads.',
-        downloadBtn: 'Download (.dmg)',
-        githubBtn: 'GitHub Repository',
-        downloadBtn2: 'Download SnapDrag',
-        animLabel: 'See the difference',
-        cmpMacTitle: 'Built-in macOS',
-        cmpMacDesc: 'After lifting your finger, macOS keeps holding the window for half a second before releasing.',
-        cmpTapDesc: 'Lift your finger → the window drops the exact millisecond contact breaks.',
-        pgTitle: 'Live Double-Tap Drag Test',
-        pgSub: 'Double-tap and drag the card below to feel instant 0 ms release right in your browser.',
-        pgReady: 'State: Ready',
-        pgBoxText: 'Double-tap and drag me anywhere on the grid. Lift your finger to drop immediately.',
-        pgTextTitle: 'Precision text selection test',
-        pgTextBody: 'Double-tap drag to highlight this sentence — selection stops the exact instant you lift your finger (0 ms). Double-tap selects a word, triple-tap a paragraph.',
-        f1Title: 'Not just windows. Effortless, pinpoint text selection.',
-        f1Desc: 'With macOS built-in dragging, text selection keeps stretching or deselects for half a second after lifting your finger. SnapDrag stops selecting the exact millisecond you lift — while keeping double-click word selection, triple-click paragraphs, and accidental-click protection intact.',
-        t1: 'Pinpoint text selection (0 ms)',
-        t2: 'Double-click word · Triple-click paragraph',
-        t3: 'Window & file dragging',
-        t4: 'No accidental link clicks',
-        t5: 'Windows Precision cursor (Experimental · OpenCore only)',
-        fVidTitle: 'Scrub videos to the exact second.',
-        fVidDesc: 'On YouTube, Netflix, QuickTime, or video editors, just double-tap the timeline and drag. The moment you lift your finger, playback snaps to that exact frame — zero 500ms overshoot. Try scrubbing the timeline on the left!',
-        vidHint: 'Try scrubbing the bar 👆',
-        f2Title: 'Apple Trackpads & any OpenCore touchpad.',
-        f2Desc: 'Triple touch backend combines MultitouchSupport (MacBook, Magic Trackpad & VoodooInput), native macOS Gesture NSTouch events, and a universal IOHID Digitizer engine for I2C, PS2, USB & Bluetooth touchpads.',
-        f3Title: 'Pure Swift. Zero bloat.',
-        f3Desc: 'No Electron, no telemetry, no Dock icon. Lives quietly in the menu bar with a live touch indicator, Windows Precision mode against accidental clicks, and a stuck-button watchdog.',
-        s1: 'Release delay',
-        s2: 'Binary size',
-        s3: 'Touch backends',
-        ctaTitle: 'Installed in 10 seconds.',
-        ctaSub: 'Download SnapDrag.dmg, move to Applications, and enable Accessibility.'
-      }
-    };
-
     const langBtn = document.getElementById('langToggle');
-    function applyLang(lang) {
+    const langMenu = document.getElementById('langMenu');
+    const langCodeLabel = document.getElementById('langCodeLabel');
+    const langOpts = Array.from(document.querySelectorAll('.lang-opt'));
+
+    function applyLang(lang, save = true) {
+      if (!translations[lang]) lang = 'en';
       currentLang = lang;
-      document.documentElement.lang = lang === 'cs' ? 'cs-CZ' : 'en';
-      langBtn.textContent = lang === 'cs' ? 'CS' : 'EN';
+      const tr = translations[lang];
+      document.documentElement.lang = lang;
+      document.title = tr.pageTitle;
+      langCodeLabel.textContent = lang.toUpperCase();
+      langOpts.forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (translations[lang][key]) el.textContent = translations[lang][key];
+        if (tr[key]) el.textContent = tr[key];
       });
-      pgCount.textContent = (lang === 'cs' ? 'Tažení: ' : 'Drags: ') + dragCount;
+      pgCount.textContent = tr.pgCountPrefix + dragCount;
+      if (!isDragging) setPgState('ready');
+      if (save) localStorage.setItem('snapdrag-lang', lang);
     }
-    langBtn.addEventListener('click', () => applyLang(currentLang === 'cs' ? 'en' : 'cs'));
+
+    langBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = langMenu.classList.toggle('open');
+      langBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    langOpts.forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyLang(btn.dataset.lang, true);
+        langMenu.classList.remove('open');
+        langBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.addEventListener('click', () => {
+      langMenu.classList.remove('open');
+      langBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    // Default to English unless user explicitly chose another language
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    const savedLang = localStorage.getItem('snapdrag-lang');
+    applyLang(urlLang || savedLang || 'en', false);
 
     const themeBtn = document.getElementById('themeToggle');
     themeBtn.addEventListener('click', () => {
@@ -1388,7 +1666,7 @@
         clearTimeout(resumeTimer);
         scrubbing = true;
         videoMock.classList.add('user-scrubbing');
-        videoSnapTag.textContent = currentLang === 'cs' ? 'Přetáčím…' : 'Scrubbing…';
+        videoSnapTag.textContent = (translations[currentLang] || translations.en).vidScrubbing;
         updateFromClientX(e.clientX);
       });
 
