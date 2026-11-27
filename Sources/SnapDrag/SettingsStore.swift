@@ -161,10 +161,10 @@ final class SettingsStore: ObservableObject {
             ud.set(CursorCurveMode.windowsPrecision.rawValue, forKey: Keys.pointerCurveMode)
         }
         if ud.object(forKey: Keys.pointerSpeed) == nil {
-            ud.set(1.10, forKey: Keys.pointerSpeed)
+            ud.set(1.00, forKey: Keys.pointerSpeed)
         }
         if ud.object(forKey: Keys.pointerAccel) == nil {
-            ud.set(0.35, forKey: Keys.pointerAccel)
+            ud.set(0.40, forKey: Keys.pointerAccel)
         }
         if ud.object(forKey: Keys.pointerSmoothing) == nil {
             ud.set(0.0, forKey: Keys.pointerSmoothing)
@@ -194,8 +194,8 @@ final class SettingsStore: ObservableObject {
 
     func resetPointerFeelDefaults() {
         pointerCurveMode = .windowsPrecision
-        pointerSpeed = 1.10
-        pointerAccel = 0.35
+        pointerSpeed = 1.00
+        pointerAccel = 0.40
         pointerSmoothing = 0.0
     }
 
