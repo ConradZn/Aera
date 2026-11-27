@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#2a2a2f"/>
+      <stop offset="55%" stop-color="#1f1f23"/>
+      <stop offset="100%" stop-color="#17171b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#ff3d7a" stop-opacity="0.16"/>
+      <stop offset="48%" stop-color="#614ce8" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="takAkorat" x1="18%" y1="18%" x2="82%" y2="82%">
+      <stop offset="0%" stop-color="#ff881a"/>
+      <stop offset="50%" stop-color="#ff3377"/>
+      <stop offset="100%" stop-color="#634cf0"/>
+    </linearGradient>
+    <filter id="sShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)" stroke="rgba(255,255,255,0.12)" stroke-width="10"/>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#glow)"/>
+  <g transform="translate(512 512) skewX(-6.5) translate(-512 -512)" filter="url(#sShadow)">
+    <path d="M 698 304 L 604 372 C 584 344 554 336 516 336 C 462 336 422 356 422 390 C 422 428 462 444 532 464 C 636 492 716 534 716 616 C 716 718 634 774 512 774 C 424 774 358 750 326 720 L 420 652 C 440 680 470 688 508 688 C 562 688 602 668 602 634 C 602 596 562 580 492 560 C 388 532 308 490 308 408 C 308 306 390 250 512 250 C 600 250 666 274 698 304 Z" fill="url(#takAkorat)" stroke="rgba(255,255,255,0.14)" stroke-width="4"/>
+  </g>
+</svg>
