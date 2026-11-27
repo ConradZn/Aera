@@ -8,6 +8,7 @@ struct PopoverView: View {
     let onHeightChanged: () -> Void
     let onQuit: () -> Void
 
+    @State private var showPointerFeel: Bool = false
     @State private var showAdvanced: Bool = false
 
     var body: some View {
@@ -112,6 +113,97 @@ struct PopoverView: View {
                 .controlSize(.small)
             }
 
+            // Bonus: Windows Precision Cursor Feel (OpenCore / Trackpad)
+            glassCard(tint: settings.pointerFeelEnabled ? .purple : nil) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 8) {
+                        Button {
+                            showPointerFeel.toggle()
+                            onHeightChanged()
+                        } label: {
+                            HStack(spacing: 6) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Windows Precision kurzor")
+                                        .font(.system(size: 12.5, weight: .medium))
+                                        .foregroundStyle(.primary)
+                                    Text("Přesná křivka a rychlost pro OpenCore / trackpad")
+                                        .font(.system(size: 10.5))
+                                        .foregroundStyle(.secondary)
+                                }
+                                Image(systemName: "chevron.down")
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(.secondary)
+                                    .rotationEffect(.degrees(showPointerFeel ? 180 : 0))
+                                    .animation(.easeOut(duration: 0.18), value: showPointerFeel)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+
+                        Spacer(minLength: 4)
+
+                        Toggle("", isOn: $settings.pointerFeelEnabled)
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                            .labelsHidden()
+                    }
+
+                    if showPointerFeel {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Divider()
+                                .padding(.top, 8)
+                                .padding(.bottom, 2)
+
+                            Picker("", selection: $settings.pointerCurveMode) {
+                                Text("Windows Precision").tag(CursorCurveMode.windowsPrecision)
+                                Text("Lineární 1:1").tag(CursorCurveMode.linear)
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .controlSize(.small)
+
+                            sliderRow(
+                                title: "Rychlost kurzoru",
+                                valueText: String(format: "%.2f×", settings.pointerSpeed),
+                                value: $settings.pointerSpeed,
+                                range: 0.5...3.0,
+                                step: 0.05
+                            )
+
+                            if settings.pointerCurveMode == .windowsPrecision {
+                                sliderRow(
+                                    title: "Akcelerace (Windows EPP)",
+                                    valueText: "\(Int(round(settings.pointerAccel * 100))) %",
+                                    value: $settings.pointerAccel,
+                                    range: 0.0...1.0,
+                                    step: 0.05
+                                )
+                            }
+
+                            sliderRow(
+                                title: "Vyhlazení I2C (anti-jitter)",
+                                valueText: "\(Int(round(settings.pointerSmoothing * 100))) %",
+                                value: $settings.pointerSmoothing,
+                                range: 0.0...0.5,
+                                step: 0.05
+                            )
+
+                            HStack {
+                                Text("Externí myš zůstává beze změny")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                                Button("Reset") {
+                                    settings.resetPointerFeelDefaults()
+                                }
+                                .buttonStyle(.link)
+                                .font(.system(size: 11))
+                            }
+                        }
+                    }
+                }
+            }
+
             // Expandable Advanced Settings — always expands cleanly DOWNWARD!
             glassCard(tint: nil) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -211,6 +303,7 @@ struct PopoverView: View {
         .frame(width: 326)
         .onChange(of: settings.isAccessibilityGranted) { _ in onHeightChanged() }
         .onChange(of: settings.isMacOSBuiltInDraggingEnabled) { _ in onHeightChanged() }
+        .onChange(of: settings.pointerCurveMode) { _ in onHeightChanged() }
     }
 
     @ViewBuilder

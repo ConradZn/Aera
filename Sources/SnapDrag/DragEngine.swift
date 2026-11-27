@@ -71,6 +71,7 @@ final class DragEngine {
     private let lock = NSLock()
     private var config: DragConfig
     private var state: State = .idle
+    private let pointerFeelEngine: PointerFeelEngine
 
     // Touch tracking
     private var previousContactCount: Int = 0
@@ -129,6 +130,7 @@ final class DragEngine {
 
     init(config: DragConfig) {
         self.config = config
+        self.pointerFeelEngine = PointerFeelEngine(config: config.pointerFeel)
         self.lastKnownCursor = Self.queryCursorLocation()
     }
 
@@ -141,6 +143,7 @@ final class DragEngine {
         lock.lock()
         let wasEnabled = config.isEnabled
         config = newConfig
+        pointerFeelEngine.updateConfig(newConfig.pointerFeel, engineEnabled: newConfig.isEnabled)
         if wasEnabled && !newConfig.isEnabled {
             actions.append(contentsOf: resetStateLocked(reason: .disabled))
         } else if !wasEnabled && newConfig.isEnabled {
@@ -221,12 +224,14 @@ final class DragEngine {
         DispatchQueue.main.async { [weak self] in
             self?.onEventTapStateChanged?(true)
         }
+        pointerFeelEngine.start(engineEnabled: config.isEnabled)
         startWatchdog()
         notifyStatus(config.isEnabled ? .idle : .disabled)
         return true
     }
 
     func stop() {
+        pointerFeelEngine.stop()
         forceReleaseIfDragging()
 
         watchdogTimer?.cancel()
@@ -383,6 +388,9 @@ final class DragEngine {
             return
         }
 
+        if count == 0 {
+            pointerFeelEngine.resetAccumulators()
+        }
         if count >= 2 {
             wasMultiTouchActive = true
         }
@@ -645,6 +653,11 @@ final class DragEngine {
 
         switch type {
         case .mouseMoved:
+            if activeContactCount >= 1 {
+                if let warped = pointerFeelEngine.processTrackpadMove(event: event, now: now) {
+                    lastKnownCursor = warped
+                }
+            }
             let loc = event.location
             lastKnownCursor = loc
 
@@ -738,6 +751,11 @@ final class DragEngine {
             }
 
         case .leftMouseDragged:
+            if activeContactCount >= 1 {
+                if let warped = pointerFeelEngine.processTrackpadMove(event: event, now: now) {
+                    lastKnownCursor = warped
+                }
+            }
             lastKnownCursor = event.location
 
         case .keyDown, .scrollWheel, .rightMouseDown, .otherMouseDown:
