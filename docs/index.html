@@ -788,8 +788,7 @@
           <div class="slogan" data-i18n="slogan">Klepni dvakrát. Táhni. Pusť okamžitě.</div>
 
           <p class="hero-sub" data-i18n="heroSub">
-            Double-tap přetahování pro macOS bez 500ms zpoždění — přesně jako na Windows Precision Touchpadu.
-            Podporuje Apple Trackpady i ne-Apple OpenCore I2C / PS2 / HID touchpady.
+            Double-tap přetahování oken, souborů i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).
           </p>
 
           <div class="cta-row">
@@ -881,8 +880,8 @@
           </div>
 
           <div class="pg-text-test">
-            <strong data-i18n="pgTextTitle">Test označování textu</strong>
-            <span data-i18n="pgTextBody">Zkus tady double-tapem označit tuhle větu nebo dvojklikem vybrat jedno slovo.</span>
+            <strong data-i18n="pgTextTitle">Test přesného označování textu</strong>
+            <span data-i18n="pgTextBody">Zkus double-tapem plynule označit tuhle větu — výběr skončí přesně tam, kde zvedneš prst (0 ms), bez cuknutí. Dvojklik vybere slovo, trojklik odstavec.</span>
           </div>
         </div>
       </div>
@@ -890,6 +889,25 @@
 
     <!-- Features -->
     <section id="compatibility" class="features">
+      <div class="feature-row">
+        <div class="feature-text">
+          <h2 data-i18n="f1Title">Nejen okna. I dokonale přesné označování textu.</h2>
+          <p data-i18n="f1Desc">
+            Na vestavěném macOS přetahování se výběr textu po zvednutí prstu ještě půl sekundy natahuje nebo odznačí.
+            Se SnapDragem končí označování přesně v milisekundě, kdy zvedneš prst — a přirozeně funguje i dvojklik na slovo, trojklik na odstavec a Windows režim bez nechtěného kliku na odkazy.
+          </p>
+        </div>
+        <div class="feature-visual">
+          <div class="pill-list">
+            <span class="hw-pill"><span class="dot"></span><span data-i18n="t1">Přesné označování textu (0 ms)</span></span>
+            <span class="hw-pill"><span class="dot"></span><span data-i18n="t2">Dvojklik na slovo · Trojklik na odstavec</span></span>
+            <span class="hw-pill"><span class="dot"></span><span data-i18n="t3">Přetahování oken a souborů</span></span>
+            <span class="hw-pill"><span class="dot"></span><span data-i18n="t4">Bez nechtěného kliknutí na odkazy</span></span>
+            <span class="hw-pill"><span class="dot"></span>Cmd / Opt / Shift + Drag</span>
+          </div>
+        </div>
+      </div>
+
       <div class="feature-row reverse">
         <div class="feature-text">
           <h2 data-i18n="f2Title">Apple Trackpad i jakýkoliv OpenCore touchpad.</h2>
@@ -1028,7 +1046,7 @@
         navCompat: 'Kompatibilita',
         heroBadge: 'v1.2 · macOS 13+ · Apple & OpenCore',
         slogan: 'Klepni dvakrát. Táhni. Pusť okamžitě.',
-        heroSub: 'Double-tap přetahování pro macOS bez 500ms zpoždění — přesně jako na Windows Precision Touchpadu. Podporuje Apple Trackpady i ne-Apple OpenCore I2C / PS2 / HID touchpady.',
+        heroSub: 'Double-tap přetahování oken, souborů i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Stáhnout (.dmg)',
         githubBtn: 'GitHub repozitář',
         downloadBtn2: 'Stáhnout SnapDrag',
@@ -1040,8 +1058,14 @@
         pgSub: 'Zkus dvakrát klepnout na kartu níže a přetáhnout ji — hned uvidíš, jak SnapDrag reaguje.',
         pgReady: 'Stav: Připraveno',
         pgBoxText: 'Klepni dvakrát a přetáhni mě kamkoli po ploše. Při zvednutí prstu pustím okamžitě.',
-        pgTextTitle: 'Test označování textu',
-        pgTextBody: 'Zkus tady double-tapem označit tuhle větu nebo dvojklikem vybrat jedno slovo.',
+        pgTextTitle: 'Test přesného označování textu',
+        pgTextBody: 'Zkus double-tapem plynule označit tuhle větu — výběr skončí přesně tam, kde zvedneš prst (0 ms), bez cuknutí. Dvojklik vybere slovo, trojklik odstavec.',
+        f1Title: 'Nejen okna. I dokonale přesné označování textu.',
+        f1Desc: 'Na vestavěném macOS přetahování se výběr textu po zvednutí prstu ještě půl sekundy natahuje nebo odznačí. Se SnapDragem končí označování přesně v milisekundě, kdy zvedneš prst — a přirozeně funguje i dvojklik na slovo, trojklik na odstavec a Windows režim bez nechtěného kliku na odkazy.',
+        t1: 'Přesné označování textu (0 ms)',
+        t2: 'Dvojklik na slovo · Trojklik na odstavec',
+        t3: 'Přetahování oken a souborů',
+        t4: 'Bez nechtěného kliknutí na odkazy',
         f2Title: 'Apple Trackpad i jakýkoliv OpenCore touchpad.',
         f2Desc: 'Trojitý detekční engine kombinuje MultitouchSupport (MacBook, Magic Trackpad a VoodooInput), nativní macOS Gesture NSTouch stream a univerzální IOHID Digitizer pro I2C, PS2, USB i Bluetooth touchpady.',
         f3Title: 'Čistý Swift. Žádný balast.',
@@ -1057,7 +1081,7 @@
         navCompat: 'Compatibility',
         heroBadge: 'v1.2 · macOS 13+ · Apple & OpenCore',
         slogan: 'Double-tap. Drag. Drop instantly.',
-        heroSub: 'Zero-delay double-tap-to-drag for macOS — just like Windows Precision Touchpad. Supports Apple Trackpads as well as OpenCore I2C / PS2 / HID touchpads.',
+        heroSub: 'Zero-delay double-tap dragging for windows, files, and pixel-accurate text selection on macOS — just like Windows Precision Touchpad. Supports Apple Trackpads & OpenCore I2C / PS2 / HID touchpads.',
         downloadBtn: 'Download (.dmg)',
         githubBtn: 'GitHub Repository',
         downloadBtn2: 'Download SnapDrag',
@@ -1069,8 +1093,14 @@
         pgSub: 'Double-tap and drag the card below to feel instant 0 ms release right in your browser.',
         pgReady: 'State: Ready',
         pgBoxText: 'Double-tap and drag me anywhere on the grid. Lift your finger to drop immediately.',
-        pgTextTitle: 'Text selection test',
-        pgTextBody: 'Try double-tap dragging to highlight this sentence, or double-tapping a single word.',
+        pgTextTitle: 'Precision text selection test',
+        pgTextBody: 'Double-tap drag to highlight this sentence — selection stops the exact instant you lift your finger (0 ms). Double-tap selects a word, triple-tap a paragraph.',
+        f1Title: 'Not just windows. Effortless, pinpoint text selection.',
+        f1Desc: 'With macOS built-in dragging, text selection keeps stretching or deselects for half a second after lifting your finger. SnapDrag stops selecting the exact millisecond you lift — while keeping double-click word selection, triple-click paragraphs, and accidental-click protection intact.',
+        t1: 'Pinpoint text selection (0 ms)',
+        t2: 'Double-click word · Triple-click paragraph',
+        t3: 'Window & file dragging',
+        t4: 'No accidental link clicks',
         f2Title: 'Apple Trackpads & any OpenCore touchpad.',
         f2Desc: 'Triple touch backend combines MultitouchSupport (MacBook, Magic Trackpad & VoodooInput), native macOS Gesture NSTouch events, and a universal IOHID Digitizer engine for I2C, PS2, USB & Bluetooth touchpads.',
         f3Title: 'Pure Swift. Zero bloat.',
