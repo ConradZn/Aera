@@ -11,6 +11,8 @@ struct PopoverView: View {
     @State private var showPointerFeel: Bool = false
     @State private var showAdvanced: Bool = false
 
+    private var t: L10n { L10n(lang: settings.language) }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
             // Header with custom S icon + status + master toggle
@@ -46,12 +48,12 @@ struct PopoverView: View {
                             Image(systemName: "lock.shield.fill")
                                 .foregroundStyle(.orange)
                                 .font(.system(size: 13))
-                            Text("Chybí oprávnění Zpřístupnění (Accessibility). Bez něj nemůže SnapDrag převádět pohyb na tažení.")
+                            Text(t.accessibilityBanner)
                                 .font(.system(size: 11.5))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Button(action: onOpenAccessibilitySettings) {
-                            Label("Otevřít Nastavení → Zpřístupnění", systemImage: "arrow.up.right.square")
+                            Label(t.openAccessibilityBtn, systemImage: "arrow.up.right.square")
                                 .font(.system(size: 11.5, weight: .medium))
                                 .frame(maxWidth: .infinity)
                         }
@@ -69,12 +71,12 @@ struct PopoverView: View {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundStyle(.yellow)
                                 .font(.system(size: 13))
-                            Text("Vestavěné „Přetahování trackpadem“ v macOS je zapnuté — vypni ho pro nulové zpoždění.")
+                            Text(t.builtInDragWarning)
                                 .font(.system(size: 11.5))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Button(action: onOpenTrackpadSettings) {
-                            Text("Otevřít Volby trackpadu")
+                            Text(t.openTrackpadOptionsBtn)
                                 .font(.system(size: 11, weight: .medium))
                         }
                         .buttonStyle(.bordered)
@@ -89,10 +91,10 @@ struct PopoverView: View {
                     Circle()
                         .fill(settings.liveTouchCount > 0 ? Color.green : Color.secondary.opacity(0.4))
                         .frame(width: 8, height: 8)
-                    Text("Dotyk: \(settings.liveTouchCount) prstů")
+                    Text(t.touchCountLabel(settings.liveTouchCount))
                         .font(.system(size: 11.5, weight: .medium, design: .monospaced))
                     Spacer()
-                    Text(settings.activeTouchSource)
+                    Text(settings.activeTouchSource.isEmpty ? t.waitingForTouch : settings.activeTouchSource)
                         .font(.system(size: 10.5))
                         .foregroundStyle(.secondary)
                 }
@@ -102,9 +104,9 @@ struct PopoverView: View {
             glassCard(tint: nil) {
                 Toggle(isOn: $settings.preventAccidentalClick) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Windows režim (bez nechtěného kliku)")
+                        Text(t.windowsModeTitle)
                             .font(.system(size: 12.5, weight: .medium))
-                        Text("První klepnutí neotevře odkaz ani tlačítko před tažením")
+                        Text(t.windowsModeSub)
                             .font(.system(size: 10.5))
                             .foregroundStyle(.secondary)
                     }
@@ -113,7 +115,7 @@ struct PopoverView: View {
                 .controlSize(.small)
             }
 
-            // Bonus: Windows Precision Cursor Feel (OpenCore / Trackpad)
+            // Bonus: Windows Precision Cursor (Experimental · OpenCore only)
             glassCard(tint: settings.pointerFeelEnabled ? .purple : nil) {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 8) {
@@ -123,7 +125,7 @@ struct PopoverView: View {
                         } label: {
                             HStack(spacing: 6) {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("Windows Precision kurzor")
+                                    Text(t.cursorTitle)
                                         .font(.system(size: 12.5, weight: .medium))
                                         .foregroundStyle(.primary)
                                         .lineLimit(1)
@@ -137,7 +139,7 @@ struct PopoverView: View {
                                                 Capsule()
                                                     .fill(Color.orange.opacity(0.16))
                                             )
-                                        Text("Jen OpenCore")
+                                        Text(t.openCoreOnly)
                                             .font(.system(size: 10.5))
                                             .foregroundStyle(.secondary)
                                             .lineLimit(1)
@@ -168,8 +170,8 @@ struct PopoverView: View {
                                 .padding(.bottom, 2)
 
                             Picker("", selection: $settings.pointerCurveMode) {
-                                Text("Vlastní rychlost").tag(CursorCurveMode.windowsPrecision)
-                                Text("Lineární (0.0)").tag(CursorCurveMode.linear)
+                                Text(t.modeCustomSpeed).tag(CursorCurveMode.windowsPrecision)
+                                Text(t.modeLinear).tag(CursorCurveMode.linear)
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
@@ -177,7 +179,7 @@ struct PopoverView: View {
 
                             if settings.pointerCurveMode == .windowsPrecision {
                                 sliderRow(
-                                    title: "Rychlost & křivka trackpadu",
+                                    title: t.trackpadSpeedSlider,
                                     valueText: String(format: "%.2f", settings.pointerSpeed),
                                     value: $settings.pointerSpeed,
                                     range: 0.0...3.0,
@@ -193,7 +195,7 @@ struct PopoverView: View {
                             }
 
                             HStack {
-                                Text("Nativní IOKit • Externí myš beze změny")
+                                Text(t.nativeIOKitNote)
                                     .font(.system(size: 10))
                                     .foregroundStyle(.secondary)
                                 Spacer()
@@ -216,7 +218,7 @@ struct PopoverView: View {
                         onHeightChanged()
                     } label: {
                         HStack {
-                            Text("Doladění citlivosti")
+                            Text(t.advancedTitle)
                                 .font(.system(size: 12.5, weight: .medium))
                                 .foregroundStyle(.primary)
                             Spacer()
@@ -237,7 +239,7 @@ struct PopoverView: View {
                                 .padding(.bottom, 2)
 
                             sliderRow(
-                                title: "Okno pro double-tap",
+                                title: t.doubleTapWindow,
                                 valueText: "\(Int(settings.doubleTapWindowMs)) ms",
                                 value: $settings.doubleTapWindowMs,
                                 range: 120...340,
@@ -245,7 +247,7 @@ struct PopoverView: View {
                             )
 
                             sliderRow(
-                                title: "Práh pohybu pro start tažení",
+                                title: t.dragThreshold,
                                 valueText: String(format: "%.1f pt", settings.dragStartDistancePt),
                                 value: $settings.dragStartDistancePt,
                                 range: 1.0...8.0,
@@ -253,7 +255,7 @@ struct PopoverView: View {
                             )
 
                             sliderRow(
-                                title: "Podržení pro start bez pohybu",
+                                title: t.holdToDrag,
                                 valueText: "\(Int(settings.holdToDragMs)) ms",
                                 value: $settings.holdToDragMs,
                                 range: 80...300,
@@ -261,7 +263,7 @@ struct PopoverView: View {
                             )
 
                             HStack {
-                                Text("Trackpady: \(settings.connectedTrackpadCount) • Tažení: \(settings.totalDragsCount)")
+                                Text(t.statsLine(trackpads: settings.connectedTrackpadCount, drags: settings.totalDragsCount))
                                     .font(.system(size: 10.5))
                                     .foregroundStyle(.secondary)
                                 Spacer()
@@ -276,9 +278,9 @@ struct PopoverView: View {
                 }
             }
 
-            // Footer row: Launch at Login + Reload + Quit
-            HStack(spacing: 8) {
-                Toggle("Po přihlášení", isOn: Binding(
+            // Footer row: Launch at Login + Language menu + Reload + Quit
+            HStack(spacing: 6) {
+                Toggle(t.launchAtLogin, isOn: Binding(
                     get: { settings.launchAtLogin },
                     set: { settings.setLaunchAtLogin($0) }
                 ))
@@ -287,15 +289,36 @@ struct PopoverView: View {
 
                 Spacer()
 
+                Menu {
+                    ForEach(AppLanguage.allCases) { lang in
+                        Button {
+                            settings.language = lang
+                            onHeightChanged()
+                        } label: {
+                            if settings.language == lang {
+                                Label(lang.displayName, systemImage: "checkmark")
+                            } else {
+                                Text(lang.displayName)
+                            }
+                        }
+                    }
+                } label: {
+                    Text(settings.language.shortCode)
+                        .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                }
+                .menuStyle(.borderedButton)
+                .controlSize(.small)
+                .fixedSize()
+
                 Button(action: onReattachDevices) {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .help("Znovu načíst trackpad")
+                .help(t.reloadTrackpadHelp)
 
-                Button("Ukončit") {
+                Button(t.quitBtn) {
                     onQuit()
                 }
                 .buttonStyle(.bordered)
@@ -304,7 +327,7 @@ struct PopoverView: View {
             .padding(.top, 2)
         }
         .padding(14)
-        .frame(width: 326)
+        .frame(width: 332)
         .onChange(of: settings.isAccessibilityGranted) { _ in onHeightChanged() }
         .onChange(of: settings.isMacOSBuiltInDraggingEnabled) { _ in onHeightChanged() }
         .onChange(of: settings.pointerCurveMode) { _ in onHeightChanged() }
@@ -382,15 +405,15 @@ struct PopoverView: View {
     private var statusLabel: String {
         switch settings.liveStatus {
         case .disabled:
-            return "Pozastaveno"
+            return t.statusDisabled
         case .waitingForPermission:
-            return "Čeká na Zpřístupnění"
+            return t.statusWaitingPermission
         case .idle:
-            return "Aktivní • 0 ms zpoždění puštění"
+            return t.statusActive
         case .armed:
-            return "Připraveno na 2. dotyk…"
+            return t.statusArmed
         case .dragging:
-            return "Tažení aktivní"
+            return t.statusDragging
         }
     }
 }
