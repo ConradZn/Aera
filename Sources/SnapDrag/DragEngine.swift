@@ -388,9 +388,6 @@ final class DragEngine {
             return
         }
 
-        if count == 0 {
-            pointerFeelEngine.resetAccumulators()
-        }
         if count >= 2 {
             wasMultiTouchActive = true
         }
@@ -653,11 +650,6 @@ final class DragEngine {
 
         switch type {
         case .mouseMoved:
-            if activeContactCount >= 1 {
-                if let warped = pointerFeelEngine.processTrackpadMove(event: event, now: now) {
-                    lastKnownCursor = warped
-                }
-            }
             let loc = event.location
             lastKnownCursor = loc
 
@@ -751,11 +743,6 @@ final class DragEngine {
             }
 
         case .leftMouseDragged:
-            if activeContactCount >= 1 {
-                if let warped = pointerFeelEngine.processTrackpadMove(event: event, now: now) {
-                    lastKnownCursor = warped
-                }
-            }
             lastKnownCursor = event.location
 
         case .keyDown, .scrollWheel, .rightMouseDown, .otherMouseDown:

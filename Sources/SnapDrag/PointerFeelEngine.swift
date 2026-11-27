@@ -1,5 +1,6 @@
 import Foundation
-import CoreGraphics
+import AppKit
+import Darwin
 import IOKit
 import IOKit.hidsystem
 
@@ -11,176 +12,196 @@ enum CursorCurveMode: String, CaseIterable {
 struct PointerFeelConfig: Equatable {
     var enabled: Bool
     var mode: CursorCurveMode
-    var speed: Double           // 0.5 ... 3.0 (default 1.35)
-    var acceleration: Double    // 0.0 ... 1.0 (default 0.45 in Windows mode)
-    var smoothing: Double       // 0.0 ... 0.5 (default 0.0, optional I2C jitter filter)
+    var speed: Double           // 0.4 ... 2.5 (1.00 = natural comfortable desktop speed)
+    var acceleration: Double    // 0.0 ... 1.0 (0.35 = gentle Windows Precision EPP curve)
+    var smoothing: Double       // kept for UserDefaults compatibility (unused in pure kernel mode)
 }
 
-/// Native Windows Precision Touchpad cursor ballistics engine for macOS & OpenCore.
+/// 100% Kernel-Native Trackpad Cursor Feel Engine (zero CGWarpMouseCursorPosition!).
 ///
-/// 1. Disables macOS's non-linear trackpad S-curve via IOKit (`HIDTrackpadAcceleration = -1.0`)
-///    while keeping external USB/Bluetooth mice (`HIDMouseAcceleration`) 100% untouched, and
-///    safely restores the user's original trackpad acceleration on disable / quit.
-/// 2. Applies a sub-pixel Windows Precision EPP (or pure 1:1 linear) ballistic curve ONLY
-///    when a trackpad finger is touching (`activeContactCount >= 1`).
+/// Directly configures macOS's native IOHID trackpad service (`HIDPointerResolution` +
+/// `HIDTrackpadAcceleration`) — the exact same mechanism used by LinearMouse:
+/// - Zero cursor warping, zero feedback loops, zero CPU overhead, native 120Hz smoothness
+/// - Affects ONLY trackpads (`HIDPointerAccelerationType == "HIDTrackpadAcceleration"`),
+///   leaving external USB & Bluetooth mice 100% untouched
+/// - Safely saves and restores original macOS `HIDPointerResolution` and `HIDTrackpadAcceleration`
+///   whenever disabled or when SnapDrag quits.
 final class PointerFeelEngine {
-    private static let savedAccelDefaultsKey = "SnapDrag.savedSystemTrackpadAccel"
+    private static let savedAccelKey = "SnapDrag.savedSystemTrackpadAccel"
+    private static let savedResolutionKey = "SnapDrag.savedSystemTrackpadResolution"
+
+    private typealias CreateWithTypeFn = @convention(c) (CFAllocator?, Int32, CFDictionary?) -> Unmanaged<AnyObject>?
+    private typealias CopyServicesFn = @convention(c) (AnyObject) -> Unmanaged<CFArray>?
+    private typealias CopyPropFn = @convention(c) (AnyObject, CFString) -> Unmanaged<AnyObject>?
+    private typealias SetPropFn = @convention(c) (AnyObject, CFString, AnyObject) -> Bool
+
+    private var iokitHandle: UnsafeMutableRawPointer?
+    private var fnCreateWithType: CreateWithTypeFn?
+    private var fnCopyServices: CopyServicesFn?
+    private var fnCopyProp: CopyPropFn?
+    private var fnSetProp: SetPropFn?
 
     private var config: PointerFeelConfig
-    private var isHardwareCurveOverridden: Bool = false
-    private var savedSystemTrackpadAccel: Double?
-
-    // Sub-pixel fractional accumulators & optional EMA smoothing
-    private var remX: Double = 0
-    private var remY: Double = 0
-    private var smoothDx: Double = 0
-    private var smoothDy: Double = 0
-
-    // Cached online display bounds (CG global top-left coordinates)
-    private var displayRects: [CGRect] = []
-    private var lastDisplayRefresh: Double = 0
-
-    /// Calibration factor that brings Apple's pure-linear HIDAccelIndex=0 curve (0.0)
-    /// from Apple's leftmost "slow" notch up to natural 1.0x Windows Precision speed.
-    private let linearBaseCalibration: Double = 2.8
+    private var isOverridden: Bool = false
+    private var savedAccel: Double?
+    private var savedResolution: Int64?
+    private var wakeObserver: NSObjectProtocol?
 
     init(config: PointerFeelConfig) {
         self.config = config
-        if let stored = UserDefaults.standard.object(forKey: Self.savedAccelDefaultsKey) as? Double,
-           stored > 0.001 {
-            self.savedSystemTrackpadAccel = stored
+        if let a = UserDefaults.standard.object(forKey: Self.savedAccelKey) as? Double, a > 0.001 {
+            self.savedAccel = a
         }
-        // Prevent legacy 250ms post-warp event suppression
-        CGEventSource(stateID: .combinedSessionState)?.localEventsSuppressionInterval = 0.0
-        refreshDisplayBounds()
+        if let r = UserDefaults.standard.object(forKey: Self.savedResolutionKey) as? Int64, r > 1_000_000 {
+            self.savedResolution = r
+        }
+        loadIOKitHIDClientSymbols()
     }
 
     deinit {
-        restoreSystemTrackpadAcceleration()
+        stop()
+        if let h = iokitHandle {
+            dlclose(h)
+        }
     }
 
-    func updateConfig(_ newConfig: PointerFeelConfig, engineEnabled: Bool) {
-        config = newConfig
-        let shouldOverride = engineEnabled && newConfig.enabled
-        if shouldOverride && !isHardwareCurveOverridden {
-            applyLinearHardwareTrackpadBase()
-        } else if !shouldOverride && isHardwareCurveOverridden {
-            restoreSystemTrackpadAcceleration()
+    private func loadIOKitHIDClientSymbols() {
+        guard let h = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_LAZY) else { return }
+        iokitHandle = h
+        if let s1 = dlsym(h, "IOHIDEventSystemClientCreateWithType"),
+           let s2 = dlsym(h, "IOHIDEventSystemClientCopyServices"),
+           let s3 = dlsym(h, "IOHIDServiceClientCopyProperty"),
+           let s4 = dlsym(h, "IOHIDServiceClientSetProperty") {
+            fnCreateWithType = unsafeBitCast(s1, to: CreateWithTypeFn.self)
+            fnCopyServices = unsafeBitCast(s2, to: CopyServicesFn.self)
+            fnCopyProp = unsafeBitCast(s3, to: CopyPropFn.self)
+            fnSetProp = unsafeBitCast(s4, to: SetPropFn.self)
         }
-        resetAccumulators()
     }
 
     func start(engineEnabled: Bool) {
-        refreshDisplayBounds()
+        if wakeObserver == nil {
+            wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+                forName: NSWorkspace.didWakeNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                guard let self = self, self.isOverridden else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    self.applyCurrentKernelSettings()
+                }
+            }
+        }
         if engineEnabled && config.enabled {
-            applyLinearHardwareTrackpadBase()
+            captureBaselinesIfNeeded()
+            applyCurrentKernelSettings()
         }
     }
 
     func stop() {
-        restoreSystemTrackpadAcceleration()
-        resetAccumulators()
+        if let obs = wakeObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(obs)
+            wakeObserver = nil
+        }
+        restoreOriginalSettings()
     }
 
-    func resetAccumulators() {
-        remX = 0
-        remY = 0
-        smoothDx = 0
-        smoothDy = 0
+    func updateConfig(_ newConfig: PointerFeelConfig, engineEnabled: Bool) {
+        config = newConfig
+        let shouldApply = engineEnabled && newConfig.enabled
+        if shouldApply {
+            if !isOverridden {
+                captureBaselinesIfNeeded()
+            }
+            applyCurrentKernelSettings()
+        } else if isOverridden {
+            restoreOriginalSettings()
+        }
     }
 
-    /// Processes a trackpad pointer event in-place (called ONLY while a finger is touching the trackpad).
-    /// Returns the new cursor position if warped, or nil if left unmodified.
-    @discardableResult
-    func processTrackpadMove(event: CGEvent, now: Double) -> CGPoint? {
-        guard config.enabled else { return nil }
+    // MARK: - Kernel Trackpad Property Control
 
-        let rawDx = event.getDoubleValueField(.mouseEventDeltaX)
-        let rawDy = event.getDoubleValueField(.mouseEventDeltaY)
-        if rawDx == 0 && rawDy == 0 {
-            return nil
+    private func trackpadHIDServices() -> [AnyObject] {
+        guard let createWithType = fnCreateWithType,
+              let copyServices = fnCopyServices,
+              let copyProp = fnCopyProp else {
+            return []
+        }
+        // clientType 1 = Monitor/Service access (verified writeable on macOS 13-26)
+        guard let client = createWithType(kCFAllocatorDefault, 1, nil)?.takeRetainedValue(),
+              let services = copyServices(client)?.takeRetainedValue() as? [AnyObject] else {
+            return []
+        }
+        return services.filter { svc in
+            let accelType = copyProp(svc, "HIDPointerAccelerationType" as CFString)?.takeRetainedValue() as? String ?? ""
+            return accelType == "HIDTrackpadAcceleration"
+        }
+    }
+
+    private func captureBaselinesIfNeeded() {
+        if let curAccel = readSystemTrackpadAcceleration(), curAccel > 0.001 {
+            savedAccel = curAccel
+            UserDefaults.standard.set(curAccel, forKey: Self.savedAccelKey)
         }
 
-        // Optional light EMA smoothing for noisy OpenCore I2C/PS2 sensors
-        let dx: Double
-        let dy: Double
-        if config.smoothing > 0.01 {
-            let alpha = 1.0 - min(config.smoothing, 0.55)
-            smoothDx = alpha * rawDx + (1.0 - alpha) * smoothDx
-            smoothDy = alpha * rawDy + (1.0 - alpha) * smoothDy
-            dx = smoothDx
-            dy = smoothDy
-        } else {
-            dx = rawDx
-            dy = rawDy
+        if let copyProp = fnCopyProp,
+           let first = trackpadHIDServices().first,
+           let resNum = copyProp(first, "HIDPointerResolution" as CFString)?.takeRetainedValue() as? NSNumber {
+            let resVal = resNum.int64Value
+            if resVal > 1_000_000 {
+                savedResolution = resVal
+                UserDefaults.standard.set(resVal, forKey: Self.savedResolutionKey)
+            }
         }
+    }
 
-        let speedMag = hypot(dx, dy)
-        let calibratedBase = config.speed * linearBaseCalibration
-        let gain: Double
+    private func applyCurrentKernelSettings() {
+        let baseRes = Double(savedResolution ?? 26_214_400) // Default 400 DPI (400 << 16)
+        let clampedSpeed = min(max(config.speed, 0.4), 2.5)
+
+        let targetAccel: Double
+        let speedCompensation: Double
 
         switch config.mode {
         case .linear:
-            gain = calibratedBase
+            // HIDAccelIndex = 0: GainLinear = 1.0, Cubic = 0, Parabolic = 0 (100% pure linear!)
+            targetAccel = 0.0
+            // Compensate Apple's low 0.0 baseline via kernel HIDPointerResolution so 1.00x feels natural
+            speedCompensation = 1.85
 
         case .windowsPrecision:
-            // Windows Precision Touchpad curve on top of Apple's pure-linear 0.0 baseline:
-            // - Low speed (<= 1.2 pt/frame): crisp 1:1 linear micro-aiming
-            // - Medium speed (1.2 .. 12.0 pt/frame): smooth progressive Windows EPP ramp
-            // - High speed (>= 12.0 pt/frame): clean upper cap (no sudden macOS overshoot)
-            let accel = config.acceleration
-            if speedMag <= 1.2 || accel <= 0.001 {
-                gain = calibratedBase
-            } else {
-                let t = min(max((speedMag - 1.2) / 10.8, 0.0), 1.0)
-                let smooth = t * t * (3.0 - 2.0 * t)
-                gain = calibratedBase * (1.0 + accel * 1.35 * smooth)
-            }
+            // Gentle Windows-like progressive acceleration (0.0 .. 0.70, default 0.35 -> 0.245)
+            // Avoids macOS's aggressive high-speed cubic/parabolic S-curve overshoot!
+            let a = min(max(config.acceleration, 0.0), 1.0)
+            targetAccel = a * 0.70
+            speedCompensation = 1.85 - (a * 0.75)
         }
 
-        // Fast path: if gain is ~1.0 and no smoothing, raw linear hardware movement already matches!
-        if abs(gain - 1.0) < 0.005 && config.smoothing <= 0.01 {
-            return nil
-        }
+        // Higher HIDPointerResolution = slower, Lower HIDPointerResolution = faster (inversely proportional!)
+        let effectiveScale = max(0.35, min(clampedSpeed * speedCompensation, 4.5))
+        let targetRes = Int64((baseRes / effectiveScale).rounded())
+        // Hard safety bounds: 80 DPI .. 1200 DPI (in 16.16 fixed point)
+        let safeRes = min(max(targetRes, 5_242_880), 78_643_200)
 
-        // WindowServer already moved the cursor by (rawDx, rawDy) using Apple's pure linear
-        // HIDAccelIndex=0 curve (proper 400 DPI scaling, zero parabolic/cubic curve!).
-        // Compute additional delta needed beyond raw movement, preserving sub-pixel precision.
-        let desiredDx = dx * gain
-        let desiredDy = dy * gain
-        // Hard safety clamp on per-frame delta so cursor can NEVER fly uncontrollably on any sensor
-        let clampedExtraX = min(max(desiredDx - rawDx, -55.0), 55.0)
-        let clampedExtraY = min(max(desiredDy - rawDy, -55.0), 55.0)
-        let extraDx = clampedExtraX + remX
-        let extraDy = clampedExtraY + remY
-
-        let stepX = extraDx.rounded(.towardZero)
-        let stepY = extraDy.rounded(.towardZero)
-        remX = extraDx - stepX
-        remY = extraDy - stepY
-
-        if stepX == 0 && stepY == 0 {
-            return nil
-        }
-
-        if now - lastDisplayRefresh > 3.0 {
-            refreshDisplayBounds()
-            lastDisplayRefresh = now
-        }
-
-        let cur = event.location
-        let target = clampToDisplays(CGPoint(x: cur.x + stepX, y: cur.y + stepY), fallbackFrom: cur)
-
-        // Move hardware cursor cleanly without triggering 250ms post-warp suppression
-        CGAssociateMouseAndMouseCursorPosition(boolean_t(1))
-        CGWarpMouseCursorPosition(target)
-        event.location = target
-        event.setDoubleValueField(.mouseEventDeltaX, value: desiredDx)
-        event.setDoubleValueField(.mouseEventDeltaY, value: desiredDy)
-        return target
+        writeSystemTrackpadAcceleration(targetAccel)
+        writeTrackpadResolution(safeRes)
+        isOverridden = true
     }
 
-    // MARK: - IOKit Trackpad Curve Override (Trackpad ONLY — External Mouse Untouched!)
+    private func restoreOriginalSettings() {
+        guard isOverridden else { return }
+        writeSystemTrackpadAcceleration(savedAccel ?? 0.875)
+        writeTrackpadResolution(savedResolution ?? 26_214_400)
+        isOverridden = false
+    }
+
+    private func writeTrackpadResolution(_ resolution: Int64) {
+        guard let setProp = fnSetProp else { return }
+        let num = NSNumber(value: resolution)
+        for svc in trackpadHIDServices() {
+            _ = setProp(svc, "HIDPointerResolution" as CFString, num)
+        }
+    }
 
     @available(macOS, deprecated: 10.12)
     private func readSystemTrackpadAcceleration() -> Double? {
@@ -198,52 +219,5 @@ final class PointerFeelEngine {
         guard handle != 0 else { return }
         defer { NXCloseEventStatus(handle) }
         _ = IOHIDSetAccelerationWithKey(handle, kIOHIDTrackpadAccelerationType as CFString, value)
-    }
-
-    private func applyLinearHardwareTrackpadBase() {
-        if let current = readSystemTrackpadAcceleration(), current > 0.001 {
-            savedSystemTrackpadAccel = current
-            UserDefaults.standard.set(current, forKey: Self.savedAccelDefaultsKey)
-        }
-        // CRITICAL: Use 0.0 (HIDAccelIndex = 0: GainLinear = 1.0, Cubic = 0, Parabolic = 0),
-        // NEVER -1.0! On high-DPI Apple/VoodooInput trackpads (400 DPI), -1.0 bypasses the
-        // HIDPointerResolution divider and makes raw counts ~8x too fast!
-        writeSystemTrackpadAcceleration(0.0)
-        isHardwareCurveOverridden = true
-    }
-
-    private func restoreSystemTrackpadAcceleration() {
-        guard isHardwareCurveOverridden else { return }
-        let restoreValue = savedSystemTrackpadAccel ?? 0.875
-        writeSystemTrackpadAcceleration(restoreValue)
-        isHardwareCurveOverridden = false
-    }
-
-    // MARK: - Multi-Monitor Safe Clamping
-
-    private func refreshDisplayBounds() {
-        var count: UInt32 = 0
-        guard CGGetOnlineDisplayList(0, nil, &count) == .success, count > 0 else { return }
-        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
-        guard CGGetOnlineDisplayList(count, &ids, &count) == .success else { return }
-        displayRects = ids.prefix(Int(count)).map { CGDisplayBounds($0) }
-    }
-
-    private func clampToDisplays(_ pt: CGPoint, fallbackFrom current: CGPoint) -> CGPoint {
-        guard !displayRects.isEmpty else { return pt }
-
-        // If target lies inside ANY online display, allow seamless multi-monitor crossing!
-        for r in displayRects {
-            if pt.x >= r.minX && pt.x < r.maxX && pt.y >= r.minY && pt.y < r.maxY {
-                return pt
-            }
-        }
-
-        // Otherwise clamp cleanly inside the display containing the current cursor
-        let activeRect = displayRects.first(where: { $0.contains(current) }) ?? displayRects[0]
-        return CGPoint(
-            x: min(max(pt.x, activeRect.minX), activeRect.maxX - 1.0),
-            y: min(max(pt.y, activeRect.minY), activeRect.maxY - 1.0)
-        )
     }
 }
