@@ -122,24 +122,26 @@ struct PopoverView: View {
                             onHeightChanged()
                         } label: {
                             HStack(spacing: 6) {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("Windows Precision kurzor")
+                                        .font(.system(size: 12.5, weight: .medium))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
                                     HStack(spacing: 5) {
-                                        Text("Windows Precision kurzor")
-                                            .font(.system(size: 12.5, weight: .medium))
-                                            .foregroundStyle(.primary)
                                         Text("EXPERIMENTAL")
                                             .font(.system(size: 8.5, weight: .bold, design: .rounded))
                                             .foregroundStyle(.orange)
                                             .padding(.horizontal, 5)
-                                            .padding(.vertical, 1.5)
+                                            .padding(.vertical, 1)
                                             .background(
                                                 Capsule()
                                                     .fill(Color.orange.opacity(0.16))
                                             )
+                                        Text("Jen OpenCore")
+                                            .font(.system(size: 10.5))
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
                                     }
-                                    Text("Jen pro OpenCore (VoodooI2C / VoodooPS2)")
-                                        .font(.system(size: 10.5))
-                                        .foregroundStyle(.secondary)
                                 }
                                 Image(systemName: "chevron.down")
                                     .font(.system(size: 10, weight: .semibold))
