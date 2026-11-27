@@ -40,12 +40,18 @@ final class PointerFeelEngine {
     private var displayRects: [CGRect] = []
     private var lastDisplayRefresh: Double = 0
 
+    /// Calibration factor that brings Apple's pure-linear HIDAccelIndex=0 curve (0.0)
+    /// from Apple's leftmost "slow" notch up to natural 1.0x Windows Precision speed.
+    private let linearBaseCalibration: Double = 2.8
+
     init(config: PointerFeelConfig) {
         self.config = config
         if let stored = UserDefaults.standard.object(forKey: Self.savedAccelDefaultsKey) as? Double,
-           stored >= 0.0 {
+           stored > 0.001 {
             self.savedSystemTrackpadAccel = stored
         }
+        // Prevent legacy 250ms post-warp event suppression
+        CGEventSource(stateID: .combinedSessionState)?.localEventsSuppressionInterval = 0.0
         refreshDisplayBounds()
     }
 
@@ -110,24 +116,25 @@ final class PointerFeelEngine {
         }
 
         let speedMag = hypot(dx, dy)
+        let calibratedBase = config.speed * linearBaseCalibration
         let gain: Double
 
         switch config.mode {
         case .linear:
-            gain = config.speed
+            gain = calibratedBase
 
         case .windowsPrecision:
-            // Windows Precision Touchpad curve:
-            // - Low speed (<= 1.8 pt/frame): crisp 1:1 linear base speed for pixel-accurate targeting
-            // - Medium speed (1.8 .. 18.0 pt/frame): smooth progressive EPP ramp
-            // - High speed (>= 18.0 pt/frame): clean upper cap (no sudden macOS overshoot)
+            // Windows Precision Touchpad curve on top of Apple's pure-linear 0.0 baseline:
+            // - Low speed (<= 1.2 pt/frame): crisp 1:1 linear micro-aiming
+            // - Medium speed (1.2 .. 12.0 pt/frame): smooth progressive Windows EPP ramp
+            // - High speed (>= 12.0 pt/frame): clean upper cap (no sudden macOS overshoot)
             let accel = config.acceleration
-            if speedMag <= 1.8 || accel <= 0.001 {
-                gain = config.speed
+            if speedMag <= 1.2 || accel <= 0.001 {
+                gain = calibratedBase
             } else {
-                let t = min(max((speedMag - 1.8) / 16.2, 0.0), 1.0)
+                let t = min(max((speedMag - 1.2) / 10.8, 0.0), 1.0)
                 let smooth = t * t * (3.0 - 2.0 * t)
-                gain = config.speed * (1.0 + accel * 1.65 * smooth)
+                gain = calibratedBase * (1.0 + accel * 1.35 * smooth)
             }
         }
 
@@ -142,8 +149,8 @@ final class PointerFeelEngine {
         let desiredDx = dx * gain
         let desiredDy = dy * gain
         // Hard safety clamp on per-frame delta so cursor can NEVER fly uncontrollably on any sensor
-        let clampedExtraX = min(max(desiredDx - rawDx, -28.0), 28.0)
-        let clampedExtraY = min(max(desiredDy - rawDy, -28.0), 28.0)
+        let clampedExtraX = min(max(desiredDx - rawDx, -55.0), 55.0)
+        let clampedExtraY = min(max(desiredDy - rawDy, -55.0), 55.0)
         let extraDx = clampedExtraX + remX
         let extraDy = clampedExtraY + remY
 
