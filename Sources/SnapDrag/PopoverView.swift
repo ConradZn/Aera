@@ -180,16 +180,8 @@ struct PopoverView: View {
                                 )
                             }
 
-                            sliderRow(
-                                title: "Vyhlazení I2C (anti-jitter)",
-                                valueText: "\(Int(round(settings.pointerSmoothing * 100))) %",
-                                value: $settings.pointerSmoothing,
-                                range: 0.0...0.5,
-                                step: 0.05
-                            )
-
                             HStack {
-                                Text("Externí myš zůstává beze změny")
+                                Text("Nativní IOKit křivka • Myš beze změny")
                                     .font(.system(size: 10))
                                     .foregroundStyle(.secondary)
                                 Spacer()
