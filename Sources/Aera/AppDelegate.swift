@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        NSApp.applicationIconImage = CustomSIcon.fullColorNSImage(size: 256)
+        NSApp.applicationIconImage = AeraIcon.fullColorNSImage(size: 256)
 
         engine = DragEngine(config: settings.currentConfig)
         settings.onConfigChanged = { [weak self] cfg in
@@ -67,7 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let button = statusItem.button {
             button.action = #selector(togglePanel(_:))
             button.target = self
-            button.toolTip = "SnapDrag — Zero-delay Double-Tap to Drag"
+            button.toolTip = "Aera — Zero-delay Double-Tap to Drag"
         }
 
         let contentView = PopoverView(
@@ -153,7 +153,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let button = statusItem?.button else { return }
         let isDragging = (settings.liveStatus == .dragging)
         let isWarning = (settings.liveStatus == .waitingForPermission)
-        button.image = CustomSIcon.menuBarImage(isDragging: isDragging, isWarning: isWarning)
+        button.image = AeraIcon.menuBarImage(isDragging: isDragging, isWarning: isWarning)
         button.appearsDisabled = (settings.liveStatus == .disabled)
     }
 

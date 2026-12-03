@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "SnapDrag",
+    name: "Aera",
     platforms: [
         .macOS(.v13)
     ],
     products: [
-        .executable(name: "SnapDrag", targets: ["SnapDrag"])
+        .executable(name: "Aera", targets: ["Aera"])
     ],
     targets: [
         .target(
@@ -16,9 +16,9 @@ let package = Package(
             publicHeadersPath: "include"
         ),
         .executableTarget(
-            name: "SnapDrag",
+            name: "Aera",
             dependencies: ["CMultitouch"],
-            path: "Sources/SnapDrag",
+            path: "Sources/Aera",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("CoreGraphics"),

@@ -2,12 +2,12 @@ import AppKit
 import SwiftUI
 import CoreGraphics
 
-/// Renders the bespoke sculpted kinetic "S" logo used across SnapDrag:
+/// Renders the bespoke sculpted kinetic "A" logo used across Aera:
 /// - Monochrome Retina template vector for the macOS menu bar
 /// - Full-color dark-charcoal + orange/pink/violet gradient squircle for the panel UI
-enum CustomSIcon {
-    /// Builds the exact custom beveled-terminal "S" path scaled to `size` in CoreGraphics y-up coordinates.
-    static func makeSPath(in size: CGSize, insetRatio: CGFloat = 0.0) -> CGPath {
+enum AeraIcon {
+    /// Builds the exact custom geometric-kinetic "A" path scaled to `size` in CoreGraphics y-up coordinates.
+    static func makeAPath(in size: CGSize, insetRatio: CGFloat = 0.0) -> CGPath {
         let s = min(size.width, size.height)
         let pad = s * insetRatio
         let drawSize = s - 2 * pad
@@ -22,36 +22,37 @@ enum CustomSIcon {
             let cy: CGFloat = 512.0
             let dx = x - cx
             let dy = y - cy
-            let slant: CGFloat = -0.115
+            let slant: CGFloat = -0.0787 // -4.5 deg kinetic slant
             let sx = cx + dx - dy * slant
             let sy = cy + dy
             return CGPoint(x: ox + sx * scale, y: oy + (1024.0 - sy) * scale)
         }
 
-        func m(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            pt(1024.0 - x, 1024.0 - y)
-        }
-
-        p.move(to: pt(698, 304))
-        p.addLine(to: pt(604, 372))
-        p.addCurve(to: pt(516, 336), control1: pt(584, 344), control2: pt(554, 336))
-        p.addCurve(to: pt(422, 390), control1: pt(462, 336), control2: pt(422, 356))
-        p.addCurve(to: pt(532, 464), control1: pt(422, 428), control2: pt(462, 444))
-        p.addCurve(to: pt(716, 616), control1: pt(636, 492), control2: pt(716, 534))
-        p.addCurve(to: pt(512, 774), control1: pt(716, 718), control2: pt(634, 774))
-        p.addCurve(to: m(698, 304), control1: pt(424, 774), control2: pt(358, 750))
-        p.addLine(to: m(604, 372))
-        p.addCurve(to: m(516, 336), control1: m(584, 344), control2: m(554, 336))
-        p.addCurve(to: m(422, 390), control1: m(462, 336), control2: m(422, 356))
-        p.addCurve(to: m(532, 464), control1: m(422, 428), control2: m(462, 444))
-        p.addCurve(to: m(716, 616), control1: m(636, 492), control2: m(716, 534))
-        p.addCurve(to: m(512, 774), control1: m(716, 718), control2: m(634, 774))
-        p.addCurve(to: pt(698, 304), control1: m(424, 774), control2: m(358, 750))
+        // Outer silhouette
+        p.move(to: pt(464, 266))
+        p.addCurve(to: pt(560, 266), control1: pt(478, 238), control2: pt(546, 238))
+        p.addLine(to: pt(774, 756))
+        p.addQuadCurve(to: pt(760, 774), control: pt(780, 774))
+        p.addLine(to: pt(682, 774))
+        p.addQuadCurve(to: pt(666, 760), control: pt(670, 774))
+        p.addLine(to: pt(624, 668))
+        p.addCurve(to: pt(400, 668), control1: pt(568, 648), control2: pt(456, 648))
+        p.addLine(to: pt(358, 760))
+        p.addQuadCurve(to: pt(342, 774), control: pt(354, 774))
+        p.addLine(to: pt(264, 774))
+        p.addQuadCurve(to: pt(250, 756), control: pt(244, 774))
         p.closeSubpath()
+
+        // Inner triangular counter
+        p.move(to: pt(512, 404))
+        p.addLine(to: pt(435, 586))
+        p.addQuadCurve(to: pt(589, 586), control: pt(512, 574))
+        p.closeSubpath()
+
         return p
     }
 
-    /// Crisp monochrome Retina template image of the custom "S" for the macOS menu bar.
+    /// Crisp monochrome Retina template image of the custom "A" for the macOS menu bar.
     static func menuBarImage(isDragging: Bool, isWarning: Bool) -> NSImage {
         let size = NSSize(width: 18, height: 18)
         let img = NSImage(size: size, flipped: false) { rect in
@@ -59,13 +60,13 @@ enum CustomSIcon {
             ctx.setAllowsAntialiasing(true)
             ctx.setShouldAntialias(true)
 
-            // Draw the custom S bold & crisp inside the 18x18 menu bar box
-            let sPath = makeSPath(in: CGSize(width: 24, height: 24))
+            // Draw the custom A bold & crisp inside the 18x18 menu bar box
+            let aPath = makeAPath(in: CGSize(width: 24, height: 24))
             ctx.saveGState()
             ctx.translateBy(x: -3.0, y: -3.0)
-            ctx.addPath(sPath)
+            ctx.addPath(aPath)
             ctx.setFillColor(NSColor.labelColor.cgColor)
-            ctx.fillPath()
+            ctx.fillPath(using: .evenOdd)
             ctx.restoreGState()
 
             if isDragging || isWarning {
@@ -81,7 +82,7 @@ enum CustomSIcon {
         return img
     }
 
-    /// Full-color SnapDrag squircle icon (dark charcoal + orange/magenta/violet gradient S).
+    /// Full-color Aera squircle icon (dark charcoal + orange/magenta/violet gradient A).
     static func fullColorNSImage(size: CGFloat) -> NSImage {
         let nsSize = NSSize(width: size, height: size)
         return NSImage(size: nsSize, flipped: false) { rect in
@@ -109,19 +110,19 @@ enum CustomSIcon {
                 options: []
             )
 
-            let sPath = makeSPath(in: rect.size, insetRatio: -0.04)
+            let aPath = makeAPath(in: rect.size, insetRatio: -0.04)
             ctx.saveGState()
-            ctx.addPath(sPath)
-            ctx.clip()
+            ctx.addPath(aPath)
+            ctx.clip(using: .evenOdd)
 
-            let sColors = [
+            let aColors = [
                 CGColor(colorSpace: cs, components: [1.000, 0.533, 0.102, 1.0])!,
                 CGColor(colorSpace: cs, components: [1.000, 0.200, 0.467, 1.0])!,
                 CGColor(colorSpace: cs, components: [0.388, 0.298, 0.941, 1.0])!
             ] as CFArray
-            let sGrad = CGGradient(colorsSpace: cs, colors: sColors, locations: [0.0, 0.5, 1.0])!
+            let aGrad = CGGradient(colorsSpace: cs, colors: aColors, locations: [0.0, 0.5, 1.0])!
             ctx.drawLinearGradient(
-                sGrad,
+                aGrad,
                 start: CGPoint(x: rect.width * 0.22, y: rect.height * 0.78),
                 end: CGPoint(x: rect.width * 0.78, y: rect.height * 0.22),
                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
@@ -138,12 +139,12 @@ enum CustomSIcon {
     }
 }
 
-/// SwiftUI wrapper displaying the crisp full-color SnapDrag custom "S" app icon.
-struct CustomSIconView: View {
+/// SwiftUI wrapper displaying the crisp full-color Aera custom "A" app icon.
+struct AeraIconView: View {
     let size: CGFloat
 
     var body: some View {
-        Image(nsImage: CustomSIcon.fullColorNSImage(size: size))
+        Image(nsImage: AeraIcon.fullColorNSImage(size: size))
             .resizable()
             .interpolation(.high)
             .frame(width: size, height: size)

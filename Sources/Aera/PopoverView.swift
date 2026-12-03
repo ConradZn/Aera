@@ -15,13 +15,13 @@ struct PopoverView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
-            // Header with custom S icon + status + master toggle
+            // Header with custom A icon + status + master toggle
             HStack(spacing: 11) {
-                CustomSIconView(size: 36)
+                AeraIconView(size: 36)
                     .shadow(color: .black.opacity(0.28), radius: 6, y: 2)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("SnapDrag")
+                    Text("Aera")
                         .font(.system(size: 14.5, weight: .semibold))
                     HStack(spacing: 5) {
                         Circle()
