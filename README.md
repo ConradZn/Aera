@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/icon-1024.png" width="128" height="128" alt="SnapDrag Icon" />
+  <img src="assets/icon-1024.png" width="128" height="128" alt="Aera Icon" />
 </p>
 
-<h1 align="center">SnapDrag</h1>
+<h1 align="center">Aera</h1>
 
 <p align="center">
   <strong>Zero-delay Double-Tap-to-Drag for macOS &amp; OpenCore.</strong><br />
@@ -10,18 +10,18 @@
 </p>
 
 <p align="center">
-  <a href="https://conradzn.github.io/SnapDrag/">Website</a> ·
-  <a href="https://github.com/ConradZn/SnapDrag/releases/latest">Download</a> ·
-  <a href="https://github.com/ConradZn/SnapDrag/issues">Issues</a>
+  <a href="https://conradzn.github.io/Aera/">Website</a> ·
+  <a href="https://github.com/ConradZn/Aera/releases/latest">Download</a> ·
+  <a href="https://github.com/ConradZn/Aera/issues">Issues</a>
 </p>
 
 ---
 
-## Why SnapDrag?
+## Why Aera?
 
 macOS's built-in *Dragging without drag lock* holds the mouse button for ~500 ms after you lift your finger, making windows, selections, and files feel sticky.
 
-**SnapDrag** reads raw capacitive trackpad frames directly and releases the mouse button the exact millisecond your finger leaves the surface (**0 ms delay**):
+**Aera** reads raw capacitive trackpad frames directly and releases the mouse button the exact millisecond your finger leaves the surface (**0 ms delay**):
 
 - **0 ms release delay** — instant drop on finger lift
 - **Windows Precision Mode** — buffers Tap 1 during the double-tap window so dragging links, buttons, or sliders never triggers an accidental click (while keeping double-click, triple-click, and tap-then-type flawless)
@@ -30,8 +30,8 @@ macOS's built-in *Dragging without drag lock* holds the mouse button for ~500 ms
 
 ## Installation
 
-1. Download **`SnapDrag.dmg`** from [Releases](https://github.com/ConradZn/SnapDrag/releases/latest) and drag **SnapDrag.app** to **Applications**.
-2. Open **SnapDrag** and grant **Accessibility** permission in *System Settings → Privacy & Security → Accessibility*.
+1. Download **`Aera.dmg`** from [Releases](https://github.com/ConradZn/Aera/releases/latest) and drag **Aera.app** to **Applications**.
+2. Open **Aera** and grant **Accessibility** permission in *System Settings → Privacy & Security → Accessibility*.
 3. Make sure macOS built-in *Accessibility → Pointer Control → Trackpad Options → Use trackpad for dragging* is turned **OFF** and *Tap to click* is **ON**.
 
 ## Build from Source
@@ -39,7 +39,7 @@ macOS's built-in *Dragging without drag lock* holds the mouse button for ~500 ms
 ```bash
 chmod +x build_app.sh
 ./build_app.sh
-open build/SnapDrag.app
+open build/Aera.app
 ```
 
 ## License

@@ -98,7 +98,7 @@ final class DragEngine {
     private var lastEmittedClickCount: Int = 0
 
     // Timers
-    private let timerQueue = DispatchQueue(label: "io.github.conradzn.snapdrag.timers", qos: .userInteractive)
+    private let timerQueue = DispatchQueue(label: "io.github.conradzn.aera.timers", qos: .userInteractive)
     private var armedTimer: DispatchWorkItem?
     private var holdTimer: DispatchWorkItem?
     private var watchdogTimer: DispatchSourceTimer?

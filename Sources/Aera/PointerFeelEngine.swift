@@ -23,7 +23,7 @@ struct PointerFeelConfig: Equatable {
 /// (0.0 = pure linear zero-acceleration curve; 0.1–3.0 = smooth progressive tracking speed)
 /// while leaving external USB & Bluetooth mice (`kIOHIDMouseAccelerationType`) 100% untouched.
 final class PointerFeelEngine {
-    private static let savedAccelKey = "SnapDrag.savedSystemTrackpadAccel"
+    private static let savedAccelKey = "Aera.savedSystemTrackpadAccel"
 
     private var config: PointerFeelConfig
     private var isOverridden: Bool = false

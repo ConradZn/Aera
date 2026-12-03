@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SnapDrag — Double-tap. Drag. Drop instantly.</title>
+  <title>Aera — Double-tap. Drag. Drop instantly.</title>
   <meta name="description" content="Zero-delay double-tap-to-drag for macOS & OpenCore — just like Windows Precision Touchpad. Instant 0 ms release for windows, video timelines, and text selection." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -18,6 +18,7 @@
       --text: #1d1d1f;
       --text-secondary: rgba(29, 29, 31, 0.70);
       --muted: #86868b;
+      --snow-color: rgba(130, 145, 175, 0.55);
       --accent: linear-gradient(110deg, #ff881a 0%, #ff3377 48%, #634cf0 100%);
       --btn-bg: #1d1d1f;
       --btn-text: #ffffff;
@@ -39,6 +40,7 @@
       --text: #f5f5f7;
       --text-secondary: rgba(245, 245, 247, 0.72);
       --muted: #a1a1a6;
+      --snow-color: rgba(255, 255, 255, 0.78);
       --btn-bg: #f5f5f7;
       --btn-text: #111111;
       --grid-dot: rgba(245, 245, 247, 0.12);
@@ -196,7 +198,7 @@
       position: absolute;
       top: 70px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 0, 0);
       width: min(680px, 92vw);
       height: 260px;
       background:
@@ -204,15 +206,16 @@
         radial-gradient(circle at 52% 50%, rgba(255, 51, 119, 0.24), transparent 55%),
         radial-gradient(circle at 72% 45%, rgba(99, 76, 240, 0.26), transparent 55%);
       filter: blur(54px);
+      will-change: transform, opacity;
       pointer-events: none;
       z-index: 0;
       animation: auroraDrift 8s ease-in-out infinite alternate;
     }
 
     @keyframes auroraDrift {
-      0%   { transform: translateX(-50%) scale(0.96) rotate(-1.5deg); opacity: 0.72; }
-      50%  { transform: translateX(-48%) scale(1.06) rotate(1.5deg); opacity: 1; }
-      100% { transform: translateX(-52%) scale(1.0) rotate(-1deg); opacity: 0.80; }
+      0%   { transform: translate3d(-50%, 0, 0) scale(0.96) rotate(-1.5deg); opacity: 0.72; }
+      50%  { transform: translate3d(-48%, 0, 0) scale(1.06) rotate(1.5deg); opacity: 1; }
+      100% { transform: translate3d(-52%, 0, 0) scale(1.0) rotate(-1deg); opacity: 0.80; }
     }
 
     .hero-center {
@@ -237,7 +240,7 @@
       border-radius: 9999px;
       border: 1px solid var(--border);
       background: var(--surface-subtle);
-      margin-bottom: 20px;
+      margin-bottom: 28px;
     }
     .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #30d158; }
 
@@ -251,27 +254,27 @@
       line-height: 1.05;
     }
 
-    .s-letter-wrap {
+    .first-letter-wrap {
       position: relative;
       display: inline-block;
     }
 
     .santa-hat {
       position: absolute;
-      top: -0.50em;
-      left: -0.26em;
-      width: 0.92em;
-      height: 0.78em;
-      transform: rotate(-16deg);
-      transform-origin: 65% 85%;
+      top: -0.42em;
+      left: 0.04em;
+      width: 0.80em;
+      height: 0.68em;
+      transform: rotate(-8deg);
+      transform-origin: 55% 85%;
       pointer-events: none;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
       animation: hatBob 3.6s ease-in-out infinite;
     }
 
     @keyframes hatBob {
-      0%, 100% { transform: rotate(-16deg) translateY(0px); }
-      50%      { transform: rotate(-12deg) translateY(-2.5px); }
+      0%, 100% { transform: rotate(-8deg) translateY(0px); }
+      50%      { transform: rotate(-4deg) translateY(-2.5px); }
     }
 
     .slogan {
@@ -309,15 +312,54 @@
       gap: 11px;
     }
 
-    /* Subtle festive snowfall canvas */
-    #snowCanvas {
+    /* GPU-composited festive snowfall (runs on compositor thread, never stalls on mobile Safari) */
+    .snow-layer {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100lvh;
+      overflow: hidden;
       pointer-events: none;
-      z-index: 40;
-      opacity: 0.55;
+      z-index: 45;
+      opacity: 0.65;
+      contain: strict;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      left: 0;
+      border-radius: 50%;
+      background: var(--snow-color);
+      will-change: transform;
+      animation: snowFall var(--dur, 12s) linear var(--delay, 0s) infinite;
+      -webkit-animation: snowFall var(--dur, 12s) linear var(--delay, 0s) infinite;
+    }
+
+    @keyframes snowFall {
+      0% {
+        transform: translate3d(0, -16px, 0);
+      }
+      25% {
+        transform: translate3d(var(--drift, 14px), 27vh, 0);
+      }
+      50% {
+        transform: translate3d(calc(var(--drift, 14px) * -0.6), 55vh, 0);
+      }
+      75% {
+        transform: translate3d(var(--drift, 14px), 82vh, 0);
+      }
+      100% {
+        transform: translate3d(0, calc(100vh + 120px), 0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snow-layer { display: none; }
     }
 
     .btn-primary {
@@ -491,7 +533,7 @@
       100%      { transform: translate(0px, 0px) scale(1); opacity: 0.7; }
     }
 
-    /* SnapDrag 0ms animation: window stops the exact instant finger lifts! */
+    /* Aera 0ms animation: window stops the exact instant finger lifts! */
     .win-fast { animation: snapWinDrag 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
     .cur-fast { animation: snapCurDrag 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 
@@ -892,6 +934,7 @@
     @media (max-width: 760px) {
       .nav-hide-mobile { display: none; }
       .hero { padding-top: 124px; }
+      .hero-aurora { filter: blur(36px); }
       .anim-grid, .feature-row { grid-template-columns: 1fr; }
       .feature-row.reverse .feature-text, .feature-row.reverse .feature-visual { order: initial; }
       .pg-text-test { position: static; margin: 150px 14px 14px; max-width: none; }
@@ -900,7 +943,7 @@
   </style>
   <script>
     (() => {
-      const saved = localStorage.getItem('snapdrag-theme') || 'system';
+      const saved = localStorage.getItem('aera-theme') || localStorage.getItem('snapdrag-theme') || 'system';
       const resolved = saved === 'system'
         ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
         : saved;
@@ -910,7 +953,7 @@
   </script>
 </head>
 <body>
-  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
   <header class="header-wrap">
     <nav class="header-bar" aria-label="Main navigation">
       <a href="#" class="brand">
@@ -920,25 +963,25 @@
               <stop offset="0%" stop-color="#2c2c32"/>
               <stop offset="100%" stop-color="#17171b"/>
             </linearGradient>
-            <linearGradient id="navS" x1="18%" y1="18%" x2="82%" y2="82%">
+            <linearGradient id="navA" x1="18%" y1="18%" x2="82%" y2="82%">
               <stop offset="0%" stop-color="#ff881a"/>
               <stop offset="50%" stop-color="#ff3377"/>
               <stop offset="100%" stop-color="#634cf0"/>
             </linearGradient>
           </defs>
           <rect x="48" y="48" width="928" height="928" rx="220" fill="url(#navBg)" stroke="rgba(255,255,255,0.16)" stroke-width="24"/>
-          <g transform="translate(512 512) skewX(-6.5) translate(-512 -512)">
-            <path d="M 698 304 L 604 372 C 584 344 554 336 516 336 C 462 336 422 356 422 390 C 422 428 462 444 532 464 C 636 492 716 534 716 616 C 716 718 634 774 512 774 C 424 774 358 750 326 720 L 420 652 C 440 680 470 688 508 688 C 562 688 602 668 602 634 C 602 596 562 580 492 560 C 388 532 308 490 308 408 C 308 306 390 250 512 250 C 600 250 666 274 698 304 Z" fill="url(#navS)"/>
+          <g transform="translate(512 512) skewX(-4.5) translate(-512 -512)">
+            <path fill-rule="evenodd" d="M 464 266 C 478 238 546 238 560 266 L 774 756 Q 780 774 760 774 L 682 774 Q 670 774 666 760 L 624 668 C 568 648 456 648 400 668 L 358 760 Q 354 774 342 774 L 264 774 Q 244 774 250 756 Z M 512 404 L 435 586 Q 512 574 589 586 Z" fill="url(#navA)"/>
           </g>
         </svg>
-        <span>SnapDrag</span>
+        <span>Aera</span>
       </a>
 
       <div class="nav-right">
         <a href="#test" class="nav-link nav-hide-mobile" data-i18n="navTest">Live Test</a>
         <a href="#compatibility" class="nav-link nav-hide-mobile" data-i18n="navCompat">Compatibility</a>
 
-        <a href="https://github.com/ConradZn/SnapDrag" target="_blank" rel="noopener noreferrer" class="github-pill">
+        <a href="https://github.com/ConradZn/Aera" target="_blank" rel="noopener noreferrer" class="github-pill">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
           </svg>
@@ -982,11 +1025,11 @@
       <div class="hero-center">
         <div class="hero-badge">
           <span class="hero-badge-dot"></span>
-          <span data-i18n="heroBadge">v1.4 · macOS 13+ · Apple &amp; OpenCore</span>
+          <span data-i18n="heroBadge">v1.6 · macOS 13+ · Apple &amp; OpenCore</span>
         </div>
 
         <h1>
-          <span class="s-letter-wrap">S<svg class="santa-hat" viewBox="0 0 120 100" aria-hidden="true">
+          <span class="first-letter-wrap">A<svg class="santa-hat" viewBox="0 0 120 100" aria-hidden="true">
               <defs>
                 <linearGradient id="hatRed" x1="15%" y1="10%" x2="85%" y2="85%">
                   <stop offset="0%" stop-color="#ff4545"/>
@@ -1006,27 +1049,27 @@
               <rect x="10" y="66" width="76" height="20" rx="10" fill="url(#hatFur)"/>
               <!-- Fluffy white pom-pom at tip -->
               <circle cx="104" cy="48" r="11" fill="url(#hatFur)"/>
-            </svg></span>napDrag
+            </svg></span>era
         </h1>
 
-        <div class="slogan" data-i18n="slogan">Klepni dvakrát. Táhni. Pusť okamžitě.</div>
+        <div class="slogan" data-i18n="slogan">Double-tap. Drag. Drop instantly.</div>
 
         <p class="hero-sub" data-i18n="heroSub">
-          Double-tap přetahování oken, posouvání videí i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).
+          Zero-delay double-tap dragging for windows, video timelines, and pixel-accurate text selection on macOS — just like Windows Precision Touchpad. Supports Apple Trackpads &amp; OpenCore I2C / PS2 / HID touchpads.
         </p>
 
         <div class="cta-row">
-          <a href="https://github.com/ConradZn/SnapDrag/releases/latest/download/SnapDrag.dmg" class="btn-primary">
+          <a href="https://github.com/ConradZn/Aera/releases/latest/download/Aera.dmg" class="btn-primary">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7 10 12 15 17 10"/>
               <line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            <span data-i18n="downloadBtn">Stáhnout (.dmg)</span>
+            <span data-i18n="downloadBtn">Download (.dmg)</span>
           </a>
 
-          <a href="https://github.com/ConradZn/SnapDrag" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-            <span data-i18n="githubBtn">GitHub repozitář</span>
+          <a href="https://github.com/ConradZn/Aera" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            <span data-i18n="githubBtn">GitHub Repository</span>
           </a>
         </div>
       </div>
@@ -1059,7 +1102,7 @@
 
           <div class="anim-card highlight">
             <div class="anim-head">
-              <span>SnapDrag</span>
+              <span>Aera</span>
               <span class="badge badge-fast">0 ms delay</span>
             </div>
             <div class="anim-stage" aria-hidden="true">
@@ -1082,7 +1125,7 @@
         <div class="pg-header">
           <div class="pg-title">
             <h2 data-i18n="pgTitle">Živý test double-tap tažení</h2>
-            <p data-i18n="pgSub">Zkus dvakrát klepnout na kartu níže a přetáhnout ji — hned uvidíš, jak SnapDrag reaguje.</p>
+            <p data-i18n="pgSub">Zkus dvakrát klepnout na kartu níže a přetáhnout ji — hned uvidíš, jak Aera reaguje.</p>
           </div>
           <div class="pg-metrics">
             <span id="pgStatus" class="metric-pill" data-i18n="pgReady">Stav: Připraveno</span>
@@ -1095,7 +1138,7 @@
           <div id="dragBox" class="drag-box">
             <div class="drag-box-bar">
               <div class="mini-dots"><i></i><i></i><i></i></div>
-              <span>SnapDrag Test</span>
+              <span>Aera Test</span>
             </div>
             <div class="drag-box-body" data-i18n="pgBoxText">
               Klepni dvakrát a přetáhni mě kamkoli po ploše. Při zvednutí prstu pustím okamžitě.
@@ -1117,7 +1160,7 @@
           <h2 data-i18n="f1Title">Nejen okna. I dokonale přesné označování textu.</h2>
           <p data-i18n="f1Desc">
             Na vestavěném macOS přetahování se výběr textu po zvednutí prstu ještě půl sekundy natahuje nebo odznačí.
-            Se SnapDragem končí označování přesně v milisekundě, kdy zvedneš prst — a přirozeně funguje i dvojklik na slovo, trojklik na odstavec a Windows režim bez nechtěného kliku na odkazy.
+            S Aerou končí označování přesně v milisekundě, kdy zvedneš prst — a přirozeně funguje i dvojklik na slovo, trojklik na odstavec a Windows režim bez nechtěného kliku na odkazy.
           </p>
         </div>
         <div class="feature-visual">
@@ -1217,13 +1260,13 @@
     </section>
 
     <section class="bottom-cta">
-      <h2 data-i18n="ctaTitle">Nainstalováno za 10 sekund.</h2>
-      <p data-i18n="ctaSub">Stáhni SnapDrag.dmg, přetáhni do Aplikací a povol Zpřístupnění.</p>
+      <h2 data-i18n="ctaTitle">Installed in 10 seconds.</h2>
+      <p data-i18n="ctaSub">Download Aera.dmg, move to Applications, and enable Accessibility.</p>
       <div class="cta-row">
-        <a href="https://github.com/ConradZn/SnapDrag/releases/latest/download/SnapDrag.dmg" class="btn-primary">
-          <span data-i18n="downloadBtn2">Stáhnout SnapDrag</span>
+        <a href="https://github.com/ConradZn/Aera/releases/latest/download/Aera.dmg" class="btn-primary">
+          <span data-i18n="downloadBtn2">Download Aera</span>
         </a>
-        <a href="https://github.com/ConradZn/SnapDrag" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+        <a href="https://github.com/ConradZn/Aera" target="_blank" rel="noopener noreferrer" class="btn-secondary">
           GitHub
         </a>
       </div>
@@ -1231,11 +1274,11 @@
   </main>
 
   <footer>
-    <span>© 2026 SnapDrag · ConradZn · MIT License</span>
+    <span>© 2026 Aera · ConradZn · MIT License</span>
     <div class="footer-links">
-      <a href="https://github.com/ConradZn/SnapDrag" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://github.com/ConradZn/SnapDrag/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-      <a href="https://github.com/ConradZn/SnapDrag/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+      <a href="https://github.com/ConradZn/Aera" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/ConradZn/Aera/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+      <a href="https://github.com/ConradZn/Aera/issues" target="_blank" rel="noopener noreferrer">Issues</a>
     </div>
   </footer>
 
@@ -1255,15 +1298,15 @@
 
     const translations = {
       en: {
-        pageTitle: 'SnapDrag — Double-tap. Drag. Drop instantly.',
+        pageTitle: 'Aera — Double-tap. Drag. Drop instantly.',
         navTest: 'Live Test',
         navCompat: 'Compatibility',
-        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
         slogan: 'Double-tap. Drag. Drop instantly.',
         heroSub: 'Zero-delay double-tap dragging for windows, video timelines, and pixel-accurate text selection on macOS — just like Windows Precision Touchpad. Supports Apple Trackpads & OpenCore I2C / PS2 / HID touchpads.',
         downloadBtn: 'Download (.dmg)',
         githubBtn: 'GitHub Repository',
-        downloadBtn2: 'Download SnapDrag',
+        downloadBtn2: 'Download Aera',
         animLabel: 'See the difference',
         cmpMacTitle: 'Built-in macOS',
         cmpMacDesc: 'After lifting your finger, macOS keeps holding the window for half a second before releasing.',
@@ -1278,7 +1321,7 @@
         pgTextTitle: 'Precision text selection test',
         pgTextBody: 'Double-tap drag to highlight this sentence — selection stops the exact instant you lift your finger (0 ms). Double-tap selects a word, triple-tap a paragraph.',
         f1Title: 'Not just windows. Effortless, pinpoint text selection.',
-        f1Desc: 'With macOS built-in dragging, text selection keeps stretching or deselects for half a second after lifting your finger. SnapDrag stops selecting the exact millisecond you lift — while keeping double-click word selection, triple-click paragraphs, and accidental-click protection intact.',
+        f1Desc: 'With macOS built-in dragging, text selection keeps stretching or deselects for half a second after lifting your finger. Aera stops selecting the exact millisecond you lift — while keeping double-click word selection, triple-click paragraphs, and accidental-click protection intact.',
         t1: 'Pinpoint text selection (0 ms)',
         t2: 'Double-click word · Triple-click paragraph',
         t3: 'Window & file dragging',
@@ -1296,24 +1339,24 @@
         s2: 'Binary size',
         s3: 'Touch backends',
         ctaTitle: 'Installed in 10 seconds.',
-        ctaSub: 'Download SnapDrag.dmg, move to Applications, and enable Accessibility.'
+        ctaSub: 'Download Aera.dmg, move to Applications, and enable Accessibility.'
       },
       cs: {
-        pageTitle: 'SnapDrag — Klepni dvakrát. Táhni. Pusť okamžitě.',
+        pageTitle: 'Aera — Klepni dvakrát. Táhni. Pusť okamžitě.',
         navTest: 'Test',
         navCompat: 'Kompatibilita',
-        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
         slogan: 'Klepni dvakrát. Táhni. Pusť okamžitě.',
         heroSub: 'Double-tap přetahování oken, posouvání videí i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Stáhnout (.dmg)',
         githubBtn: 'GitHub repozitář',
-        downloadBtn2: 'Stáhnout SnapDrag',
+        downloadBtn2: 'Stáhnout Aera',
         animLabel: 'Rozdíl v praxi',
         cmpMacTitle: 'Vestavěné macOS',
         cmpMacDesc: 'Po zvednutí prstu se okno ještě půl sekundy lepí na kurzor a cukne dál, než pustí.',
         cmpTapDesc: 'Zvedneš prst → okno se pustí ve stejnou milisekundu. Kurzor je ihned volný.',
         pgTitle: 'Živý test double-tap tažení',
-        pgSub: 'Zkus dvakrát klepnout na kartu níže a přetáhnout ji — hned uvidíš, jak SnapDrag reaguje.',
+        pgSub: 'Zkus dvakrát klepnout na kartu níže a přetáhnout ji — hned uvidíš, jak Aera reaguje.',
         pgReady: 'Stav: Připraveno',
         pgDragging: 'Stav: TAŽENÍ AKTIVNÍ',
         pgDropped: 'Stav: Puštěno okamžitě!',
@@ -1322,7 +1365,7 @@
         pgTextTitle: 'Test přesného označování textu',
         pgTextBody: 'Zkus double-tapem plynule označit tuhle větu — výběr skončí přesně tam, kde zvedneš prst (0 ms), bez cuknutí. Dvojklik vybere slovo, trojklik odstavec.',
         f1Title: 'Nejen okna. I dokonale přesné označování textu.',
-        f1Desc: 'Na vestavěném macOS přetahování se výběr textu po zvednutí prstu ještě půl sekundy natahuje nebo odznačí. Se SnapDragem končí označování přesně v milisekundě, kdy zvedneš prst — a přirozeně funguje i dvojklik na slovo, trojklik na odstavec a Windows režim bez nechtěného kliku na odkazy.',
+        f1Desc: 'Na vestavěném macOS přetahování se výběr textu po zvednutí prstu ještě půl sekundy natahuje nebo odznačí. S Aerou končí označování přesně v milisekundě, kdy zvedneš prst — a přirozeně funguje i dvojklik na slovo, trojklik na odstavec a Windows režim bez nechtěného kliku na odkazy.',
         t1: 'Přesné označování textu (0 ms)',
         t2: 'Dvojklik na slovo · Trojklik na odstavec',
         t3: 'Přetahování oken a souborů',
@@ -1340,24 +1383,24 @@
         s2: 'Velikost binárky',
         s3: 'Touch backendy',
         ctaTitle: 'Nainstalováno za 10 sekund.',
-        ctaSub: 'Stáhni SnapDrag.dmg, přetáhni do Aplikací a povol Zpřístupnění.'
+        ctaSub: 'Stáhni Aera.dmg, přetáhni do Aplikací a povol Zpřístupnění.'
       },
       sk: {
-        pageTitle: 'SnapDrag — Klepni dvakrát. Ťahaj. Pusť okamžite.',
+        pageTitle: 'Aera — Klepni dvakrát. Ťahaj. Pusť okamžite.',
         navTest: 'Živý test',
         navCompat: 'Kompatibilita',
-        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
         slogan: 'Klepni dvakrát. Ťahaj. Pusť okamžite.',
         heroSub: 'Double-tap ťahanie okien, pretáčanie videí aj presné označovanie textu pre macOS s 0 ms oneskorením pri pustení prsta — presne ako na Windows Precision Touchpade. Funguje na Apple Trackpade aj OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Stiahnuť (.dmg)',
         githubBtn: 'GitHub repozitár',
-        downloadBtn2: 'Stiahnuť SnapDrag',
+        downloadBtn2: 'Stiahnuť Aera',
         animLabel: 'Rozdiel v praxi',
         cmpMacTitle: 'Vstavané macOS',
         cmpMacDesc: 'Po zdvihnutí prsta sa okno ešte pol sekundy lepí na kurzor a posunie sa ďalej, než pustí.',
         cmpTapDesc: 'Zdvihneš prst → okno sa pustí v tú istú milisekundu. Kurzor je ihneď voľný.',
         pgTitle: 'Živý test double-tap ťahania',
-        pgSub: 'Skús dvakrát klepnúť na kartu nižšie a potiahnuť ju — hneď uvidíš, ako SnapDrag reaguje.',
+        pgSub: 'Skús dvakrát klepnúť na kartu nižšie a potiahnuť ju — hneď uvidíš, ako Aera reaguje.',
         pgReady: 'Stav: Pripravené',
         pgDragging: 'Stav: ŤAHANIE AKTÍVNE',
         pgDropped: 'Stav: Pustené okamžite!',
@@ -1366,7 +1409,7 @@
         pgTextTitle: 'Test presného označovania textu',
         pgTextBody: 'Skús double-tapom plynulo označiť túto vetu — výber skončí presne tam, kde zdvihneš prst (0 ms). Dvojklik vyberie slovo, trojklik odsek.',
         f1Title: 'Nielen okná. Aj dokonale presné označovanie textu.',
-        f1Desc: 'Pri vstavanom macOS ťahaní sa výber textu po zdvihnutí prsta ešte pol sekundy naťahuje alebo odznačí. So SnapDragom končí označovanie presne v milisekunde, keď zdvihneš prst — a prirodzene funguje aj dvojklik na slovo, trojklik na odsek a ochrana pred nechceným kliknutím.',
+        f1Desc: 'Pri vstavanom macOS ťahaní sa výber textu po zdvihnutí prsta ešte pol sekundy naťahuje alebo odznačí. S Aerou končí označovanie presne v milisekunde, keď zdvihneš prst — a prirodzene funguje aj dvojklik na slovo, trojklik na odsek a ochrana pred nechceným kliknutím.',
         t1: 'Presné označovanie textu (0 ms)',
         t2: 'Dvojklik na slovo · Trojklik na odsek',
         t3: 'Ťahanie okien a súborov',
@@ -1384,18 +1427,18 @@
         s2: 'Veľkosť aplikácie',
         s3: 'Touch backendy',
         ctaTitle: 'Nainštalované za 10 sekúnd.',
-        ctaSub: 'Stiahni SnapDrag.dmg, presuň do Aplikácií a povoľ Prístupnosť.'
+        ctaSub: 'Stiahni Aera.dmg, presuň do Aplikácií a povoľ Prístupnosť.'
       },
       de: {
-        pageTitle: 'SnapDrag — Doppeltippen. Ziehen. Sofort loslassen.',
+        pageTitle: 'Aera — Doppeltippen. Ziehen. Sofort loslassen.',
         navTest: 'Live-Test',
         navCompat: 'Kompatibilität',
-        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
         slogan: 'Doppeltippen. Ziehen. Sofort loslassen.',
         heroSub: 'Verzögerungsfreies Doppeltipp-Ziehen für Fenster, Video-Timelines und präzise Textauswahl unter macOS — genau wie auf einem Windows Precision Touchpad. Unterstützt Apple Trackpads & OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Laden (.dmg)',
         githubBtn: 'GitHub-Repository',
-        downloadBtn2: 'SnapDrag laden',
+        downloadBtn2: 'Aera laden',
         animLabel: 'Der Unterschied',
         cmpMacTitle: 'macOS Standard',
         cmpMacDesc: 'Nach dem Abheben des Fingers klebt das Fenster noch eine halbe Sekunde am Zeiger.',
@@ -1410,7 +1453,7 @@
         pgTextTitle: 'Präziser Textauswahl-Test',
         pgTextBody: 'Markiere diesen Satz per Doppeltipp-Ziehen — die Auswahl endet exakt beim Anheben (0 ms). Doppelklick wählt ein Wort, Dreifachklick einen Absatz.',
         f1Title: 'Nicht nur Fenster. Auch punktgenaue Textauswahl.',
-        f1Desc: 'Mit macOS-Standardziehen dehnt sich die Textauswahl nach dem Loslassen oft noch 500 ms weiter. SnapDrag stoppt auf die Millisekunde genau — inklusive Doppelklick-Wortwahl, Dreifachklick-Absatz und Schutz vor Fehlklicks auf Links.',
+        f1Desc: 'Mit macOS-Standardziehen dehnt sich die Textauswahl nach dem Loslassen oft noch 500 ms weiter. Aera stoppt auf die Millisekunde genau — inklusive Doppelklick-Wortwahl, Dreifachklick-Absatz und Schutz vor Fehlklicks auf Links.',
         t1: 'Punktgenaue Textauswahl (0 ms)',
         t2: 'Doppelklick Wort · Dreifachklick Absatz',
         t3: 'Fenster & Dateien ziehen',
@@ -1428,18 +1471,18 @@
         s2: 'App-Größe',
         s3: 'Touch-Backends',
         ctaTitle: 'In 10 Sekunden startklar.',
-        ctaSub: 'SnapDrag.dmg laden, in Programme ziehen und Bedienungshilfen erlauben.'
+        ctaSub: 'Aera.dmg laden, in Programme ziehen und Bedienungshilfen erlauben.'
       },
       es: {
-        pageTitle: 'SnapDrag — Doble toque. Arrastra. Suelta al instante.',
+        pageTitle: 'Aera — Doble toque. Arrastra. Suelta al instante.',
         navTest: 'Prueba en vivo',
         navCompat: 'Compatibilidad',
-        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
         slogan: 'Doble toque. Arrastra. Suelta al instante.',
         heroSub: 'Arrastre con doble toque sin retraso para ventanas, líneas de tiempo de vídeo y selección precisa de texto en macOS — exactamente como en Windows Precision Touchpad. Compatible con Apple Trackpads y OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Descargar (.dmg)',
         githubBtn: 'Repositorio GitHub',
-        downloadBtn2: 'Descargar SnapDrag',
+        downloadBtn2: 'Descargar Aera',
         animLabel: 'Mira la diferencia',
         cmpMacTitle: 'macOS integrado',
         cmpMacDesc: 'Al levantar el dedo, macOS sigue sujetando la ventana medio segundo más antes de soltarla.',
@@ -1454,7 +1497,7 @@
         pgTextTitle: 'Prueba de selección de texto',
         pgTextBody: 'Prueba a seleccionar esta frase con doble toque — la selección se detiene justo al levantar el dedo (0 ms). Doble clic selecciona una palabra, triple un párrafo.',
         f1Title: 'No solo ventanas. Selección de texto milimétrica.',
-        f1Desc: 'Con el arrastre integrado de macOS, la selección de texto sigue moviéndose medio segundo tras levantar el dedo. SnapDrag se detiene en el milisegundo exacto, manteniendo doble clic, triple clic y protección contra clics accidentales.',
+        f1Desc: 'Con el arrastre integrado de macOS, la selección de texto sigue moviéndose medio segundo tras levantar el dedo. Aera se detiene en el milisegundo exacto, manteniendo doble clic, triple clic y protección contra clics accidentales.',
         t1: 'Selección de texto precisa (0 ms)',
         t2: 'Doble clic palabra · Triple clic párrafo',
         t3: 'Arrastre de ventanas y archivos',
@@ -1472,18 +1515,18 @@
         s2: 'Tamaño binario',
         s3: 'Motores táctiles',
         ctaTitle: 'Listo en 10 segundos.',
-        ctaSub: 'Descarga SnapDrag.dmg, muévelo a Aplicaciones y activa Accesibilidad.'
+        ctaSub: 'Descarga Aera.dmg, muévelo a Aplicaciones y activa Accesibilidad.'
       },
       it: {
-        pageTitle: 'SnapDrag — Doppio tocco. Trascina. Rilascia all’istante.',
+        pageTitle: 'Aera — Doppio tocco. Trascina. Rilascia all’istante.',
         navTest: 'Test dal vivo',
         navCompat: 'Compatibilità',
-        heroBadge: 'v1.5 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
         slogan: 'Doppio tocco. Trascina. Rilascia all’istante.',
         heroSub: 'Trascinamento con doppio tocco senza ritardo per finestre, timeline video e selezione precisa del testo su macOS — proprio come su Windows Precision Touchpad. Supporta Apple Trackpad e OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Scarica (.dmg)',
         githubBtn: 'Repository GitHub',
-        downloadBtn2: 'Scarica SnapDrag',
+        downloadBtn2: 'Scarica Aera',
         animLabel: 'Vedi la differenza',
         cmpMacTitle: 'macOS integrato',
         cmpMacDesc: 'Dopo aver alzato il dito, macOS continua a tenere la finestra per mezzo secondo prima di rilasciarla.',
@@ -1498,7 +1541,7 @@
         pgTextTitle: 'Test selezione del testo',
         pgTextBody: 'Prova a selezionare questa frase con doppio tocco — la selezione si ferma esattamente quando alzi il dito (0 ms). Doppio clic parola, triplo paragrafo.',
         f1Title: 'Non solo finestre. Selezione del testo millimetrica.',
-        f1Desc: 'Con il trascinamento integrato di macOS la selezione del testo continua a muoversi per mezzo secondo dopo il rilascio. SnapDrag si ferma al millisecondo esatto, mantenendo doppio clic, triplo clic e protezione dai clic accidentali.',
+        f1Desc: 'Con il trascinamento integrato di macOS la selezione del testo continua a muoversi per mezzo secondo dopo il rilascio. Aera si ferma al millisecondo esatto, mantenendo doppio clic, triplo clic e protezione dai clic accidentali.',
         t1: 'Selezione testo precisa (0 ms)',
         t2: 'Doppio clic parola · Triplo clic paragrafo',
         t3: 'Trascinamento finestre e file',
@@ -1516,7 +1559,7 @@
         s2: 'Dimensione app',
         s3: 'Backend touch',
         ctaTitle: 'Pronto in 10 secondi.',
-        ctaSub: 'Scarica SnapDrag.dmg, spostalo in Applicazioni e attiva Accessibilità.'
+        ctaSub: 'Scarica Aera.dmg, spostalo in Applicazioni e attiva Accessibilità.'
       }
     };
 
@@ -1586,7 +1629,7 @@
       });
       pgCount.textContent = tr.pgCountPrefix + dragCount;
       if (!isDragging) setPgState('ready');
-      if (save) localStorage.setItem('snapdrag-lang', lang);
+      if (save) localStorage.setItem('aera-lang', lang);
     }
 
     langBtn.addEventListener('click', (e) => {
@@ -1610,7 +1653,7 @@
 
     // Default to English unless user explicitly chose another language
     const urlLang = new URLSearchParams(window.location.search).get('lang');
-    const savedLang = localStorage.getItem('snapdrag-lang');
+    const savedLang = localStorage.getItem('aera-lang') || localStorage.getItem('snapdrag-lang');
     applyLang(urlLang || savedLang || 'en', false);
 
     const themeBtn = document.getElementById('themeToggle');
@@ -1618,10 +1661,10 @@
       const next = document.documentElement.dataset.resolvedTheme === 'dark' ? 'light' : 'dark';
       document.documentElement.dataset.theme = next;
       document.documentElement.dataset.resolvedTheme = next;
-      localStorage.setItem('snapdrag-theme', next);
+      localStorage.setItem('aera-theme', next);
     });
 
-    fetch('https://api.github.com/repos/ConradZn/SnapDrag')
+    fetch('https://api.github.com/repos/ConradZn/Aera')
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (data && typeof data.stargazers_count === 'number' && data.stargazers_count > 0) {
@@ -1689,51 +1732,32 @@
       });
     })();
 
-    // Subtle lightweight snowfall effect (respects prefers-reduced-motion)
+    // Lightweight GPU-composited snowfall (starts immediately on mobile without requiring scroll)
     (() => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const canvas = document.getElementById('snowCanvas');
-      const ctx = canvas.getContext('2d');
-      let w = 0, h = 0;
-      const flakes = [];
+      const layer = document.getElementById('snowLayer');
+      if (!layer) return;
       const count = 42;
-
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      }
-      window.addEventListener('resize', resize);
-      resize();
+      const frag = document.createDocumentFragment();
 
       for (let i = 0; i < count; i++) {
-        flakes.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: Math.random() * 2.1 + 0.9,
-          vy: Math.random() * 0.65 + 0.25,
-          vx: (Math.random() - 0.5) * 0.35,
-          phase: Math.random() * Math.PI * 2
-        });
+        const flake = document.createElement('span');
+        flake.className = 'snowflake';
+        const size = (Math.random() * 3.4 + 1.8).toFixed(1);
+        const dur = (Math.random() * 10 + 9).toFixed(2);
+        const delay = (-Math.random() * Number(dur)).toFixed(2);
+        const drift = ((Math.random() > 0.5 ? 1 : -1) * (Math.random() * 18 + 8)).toFixed(1);
+        flake.style.width = size + 'px';
+        flake.style.height = size + 'px';
+        flake.style.left = (Math.random() * 100).toFixed(2) + '%';
+        flake.style.opacity = (Math.random() * 0.55 + 0.45).toFixed(2);
+        flake.style.setProperty('--dur', dur + 's');
+        flake.style.setProperty('--delay', delay + 's');
+        flake.style.setProperty('--drift', drift + 'px');
+        frag.appendChild(flake);
       }
 
-      function tick() {
-        ctx.clearRect(0, 0, w, h);
-        const isDark = document.documentElement.dataset.resolvedTheme === 'dark';
-        ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.72)' : 'rgba(130, 145, 175, 0.45)';
-        for (const f of flakes) {
-          f.phase += 0.012;
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(f.phase) * 0.25;
-          if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
-          if (f.x > w + 6) f.x = -6;
-          if (f.x < -6) f.x = w + 6;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        requestAnimationFrame(tick);
-      }
-      tick();
+      layer.appendChild(frag);
     })();
   </script>
 </body>

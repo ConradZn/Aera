@@ -15,17 +15,17 @@ struct DragConfig: Equatable {
 
 final class SettingsStore: ObservableObject {
     private enum Keys {
-        static let language = "SnapDrag.language"
-        static let isEnabled = "SnapDrag.isEnabled"
-        static let preventAccidentalClick = "SnapDrag.preventAccidentalClick"
-        static let doubleTapWindowMs = "SnapDrag.doubleTapWindowMs"
-        static let dragStartDistancePt = "SnapDrag.dragStartDistancePt"
-        static let holdToDragMs = "SnapDrag.holdToDragMs"
-        static let pointerFeelEnabled = "SnapDrag.pointerFeelEnabled"
-        static let pointerCurveMode = "SnapDrag.pointerCurveMode"
-        static let pointerSpeed = "SnapDrag.pointerSpeed"
-        static let pointerAccel = "SnapDrag.pointerAccel"
-        static let pointerSmoothing = "SnapDrag.pointerSmoothing"
+        static let language = "Aera.language"
+        static let isEnabled = "Aera.isEnabled"
+        static let preventAccidentalClick = "Aera.preventAccidentalClick"
+        static let doubleTapWindowMs = "Aera.doubleTapWindowMs"
+        static let dragStartDistancePt = "Aera.dragStartDistancePt"
+        static let holdToDragMs = "Aera.holdToDragMs"
+        static let pointerFeelEnabled = "Aera.pointerFeelEnabled"
+        static let pointerCurveMode = "Aera.pointerCurveMode"
+        static let pointerSpeed = "Aera.pointerSpeed"
+        static let pointerAccel = "Aera.pointerAccel"
+        static let pointerSmoothing = "Aera.pointerSmoothing"
     }
 
     @Published var language: AppLanguage {

@@ -84,12 +84,12 @@ struct L10n {
 
     var accessibilityBanner: String {
         switch lang {
-        case .en: return "Accessibility permission is required so SnapDrag can turn trackpad movement into zero-delay dragging."
-        case .cs: return "Chybí oprávnění Zpřístupnění (Accessibility). Bez něj nemůže SnapDrag převádět pohyb na tažení."
-        case .sk: return "Chýba oprávnenie Prístupnosť (Accessibility). Bez neho nemôže SnapDrag prevádzať pohyb na ťahanie."
-        case .de: return "Bedienungshilfen-Berechtigung erforderlich, damit SnapDrag Trackpad-Bewegungen in Ziehen ohne Verzögerung umwandeln kann."
-        case .es: return "Se requiere permiso de Accesibilidad para que SnapDrag convierta el movimiento del trackpad en arrastre sin retraso."
-        case .it: return "È richiesto il permesso di Accessibilità affinché SnapDrag converta il movimento del trackpad in trascinamento istantaneo."
+        case .en: return "Accessibility permission is required so Aera can turn trackpad movement into zero-delay dragging."
+        case .cs: return "Chybí oprávnění Zpřístupnění (Accessibility). Bez něj nemůže Aera převádět pohyb na tažení."
+        case .sk: return "Chýba oprávnenie Prístupnosť (Accessibility). Bez neho nemôže Aera prevádzať pohyb na ťahanie."
+        case .de: return "Bedienungshilfen-Berechtigung erforderlich, damit Aera Trackpad-Bewegungen in Ziehen ohne Verzögerung umwandeln kann."
+        case .es: return "Se requiere permiso de Accesibilidad para que Aera convierta el movimiento del trackpad en arrastre sin retraso."
+        case .it: return "È richiesto il permesso di Accessibilità affinché Aera converta il movimento del trackpad in trascinamento istantaneo."
         }
     }
 
