@@ -49,5 +49,9 @@ open build/Aera.app
 ---
 
 <p align="center">
+  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20ConradZn-9E3CE8?style=for-the-badge&logo=buy-me-a-coffee&logoColor=white" alt="Buy Me a Coffee" /></a>
+</p>
+
+<p align="center">
   Developed by <a href="https://github.com/ConradZn">ConradZn</a>
 </p>
