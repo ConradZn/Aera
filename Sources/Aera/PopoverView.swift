@@ -86,10 +86,10 @@ struct PopoverView: View {
             }
 
             // Live touch sensor telemetry pill
-            glassCard(tint: settings.liveTouchCount > 0 ? .green : nil) {
+            glassCard(tint: settings.liveTouchCount > 0 ? Color(red: 0.706, green: 0.282, blue: 0.980) : nil) {
                 HStack(spacing: 8) {
                     Circle()
-                        .fill(settings.liveTouchCount > 0 ? Color.green : Color.secondary.opacity(0.4))
+                        .fill(settings.liveTouchCount > 0 ? Color(red: 0.706, green: 0.282, blue: 0.980) : Color.secondary.opacity(0.4))
                         .frame(width: 8, height: 8)
                     Text(t.touchCountLabel(settings.liveTouchCount))
                         .font(.system(size: 11.5, weight: .medium, design: .monospaced))
@@ -116,7 +116,7 @@ struct PopoverView: View {
             }
 
             // Bonus: Windows Precision Cursor (Experimental · OpenCore only)
-            glassCard(tint: settings.pointerFeelEnabled ? .purple : nil) {
+            glassCard(tint: settings.pointerFeelEnabled ? Color(red: 0.706, green: 0.282, blue: 0.980) : nil) {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 8) {
                         Button {
@@ -396,9 +396,9 @@ struct PopoverView: View {
         case .idle:
             return .green
         case .armed:
-            return .blue
+            return Color(red: 0.486, green: 0.361, blue: 1.0) // Ploma #7C5CFF
         case .dragging:
-            return Color(red: 1.0, green: 0.2, blue: 0.47)
+            return Color(red: 0.706, green: 0.282, blue: 0.980) // Ploma #B448FA
         }
     }
 

@@ -5,47 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Aera — Double-tap. Drag. Drop instantly.</title>
   <meta name="description" content="Zero-delay double-tap-to-drag for macOS & OpenCore — just like Windows Precision Touchpad. Instant 0 ms release for windows, video timelines, and text selection." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
+  <meta name="theme-color" content="#07090D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --canvas: #ffffff;
-      --surface: rgba(255, 255, 255, 0.80);
-      --surface-solid: #f6f6f8;
-      --surface-subtle: rgba(242, 242, 245, 0.88);
-      --border: rgba(29, 29, 31, 0.10);
-      --border-strong: rgba(29, 29, 31, 0.20);
-      --text: #1d1d1f;
-      --text-secondary: rgba(29, 29, 31, 0.70);
-      --muted: #86868b;
-      --snow-color: rgba(130, 145, 175, 0.55);
-      --accent: linear-gradient(110deg, #ff881a 0%, #ff3377 48%, #634cf0 100%);
-      --btn-bg: #1d1d1f;
-      --btn-text: #ffffff;
-      --grid-dot: rgba(29, 29, 31, 0.12);
-      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 16px 48px rgba(0, 0, 0, 0.08);
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --canvas: #FAFBFD;
+      --surface: rgba(255, 255, 255, 0.82);
+      --surface-solid: #FFFFFF;
+      --surface-subtle: #F3F4F8;
+      --border: rgba(14, 16, 24, 0.09);
+      --border-strong: rgba(14, 16, 24, 0.17);
+      --text: #0E1018;
+      --text-secondary: #5B5F6E;
+      --muted: #7C8091;
+      --snow-color: rgba(124, 92, 255, 0.34);
+      --ploma-violet: #9E3CE8;
+      --ploma-indigo: #6355D4;
+      --ploma-lilac: #C06BFF;
+      --ploma-green: #16A34A;
+      --accent: linear-gradient(120deg, #6355D4 0%, #9E3CE8 52%, #C06BFF 100%);
+      --btn-bg: #0E1018;
+      --btn-text: #FAFBFD;
+      --grid-dot: rgba(14, 16, 24, 0.10);
+      --shadow-sm: 0 2px 14px rgba(14, 16, 24, 0.05);
+      --shadow-md: 0 18px 50px rgba(14, 16, 24, 0.08);
+      --font-sans: "Onest", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color-scheme: light dark;
     }
 
     html[data-resolved-theme="dark"] {
-      --canvas: #111111;
-      --surface: rgba(28, 28, 30, 0.78);
-      --surface-solid: #18181b;
-      --surface-subtle: rgba(38, 38, 42, 0.86);
-      --border: rgba(245, 245, 247, 0.11);
-      --border-strong: rgba(245, 245, 247, 0.22);
-      --text: #f5f5f7;
-      --text-secondary: rgba(245, 245, 247, 0.72);
-      --muted: #a1a1a6;
-      --snow-color: rgba(255, 255, 255, 0.78);
-      --btn-bg: #f5f5f7;
-      --btn-text: #111111;
-      --grid-dot: rgba(245, 245, 247, 0.12);
-      --shadow-sm: 0 2px 18px rgba(0, 0, 0, 0.40);
-      --shadow-md: 0 20px 56px rgba(0, 0, 0, 0.55);
+      --canvas: #07090D;
+      --surface: rgba(13, 14, 19, 0.80);
+      --surface-solid: #0D0E13;
+      --surface-subtle: #14151C;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F4F4F5;
+      --text-secondary: #9698A3;
+      --muted: #7A7D8A;
+      --snow-color: rgba(220, 155, 255, 0.52);
+      --ploma-violet: #B448FA;
+      --ploma-indigo: #7C5CFF;
+      --ploma-lilac: #DC9BFF;
+      --ploma-green: #39D98A;
+      --accent: linear-gradient(120deg, #8B6EFF 0%, #B448FA 52%, #DC9BFF 100%);
+      --btn-bg: #F8F8FA;
+      --btn-text: #07090D;
+      --grid-dot: rgba(255, 255, 255, 0.09);
+      --shadow-sm: 0 2px 20px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 22px 60px rgba(0, 0, 0, 0.62);
+    }
+
+    ::selection {
+      background: rgba(180, 72, 250, 0.30);
+      color: var(--text);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -196,16 +214,16 @@
 
     .hero-aurora {
       position: absolute;
-      top: 70px;
+      top: 56px;
       left: 50%;
       transform: translate3d(-50%, 0, 0);
-      width: min(680px, 92vw);
-      height: 260px;
+      width: min(720px, 94vw);
+      height: 290px;
       background:
-        radial-gradient(circle at 30% 45%, rgba(255, 136, 26, 0.24), transparent 55%),
-        radial-gradient(circle at 52% 50%, rgba(255, 51, 119, 0.24), transparent 55%),
-        radial-gradient(circle at 72% 45%, rgba(99, 76, 240, 0.26), transparent 55%);
-      filter: blur(54px);
+        radial-gradient(circle at 64% 38%, rgba(180, 72, 250, 0.30), transparent 54%),
+        radial-gradient(circle at 38% 54%, rgba(124, 92, 255, 0.22), transparent 56%),
+        radial-gradient(circle at 76% 48%, rgba(220, 155, 255, 0.16), transparent 50%);
+      filter: blur(58px);
       will-change: transform, opacity;
       pointer-events: none;
       z-index: 0;
@@ -242,16 +260,32 @@
       background: var(--surface-subtle);
       margin-bottom: 28px;
     }
-    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #30d158; }
+    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ploma-violet); box-shadow: 0 0 10px rgba(180, 72, 250, 0.65); }
 
     .hero h1 {
       position: relative;
       display: inline-flex;
       align-items: baseline;
       font-size: clamp(2.85rem, 6.4vw, 4.5rem);
-      font-weight: 750;
+      font-weight: 700;
       letter-spacing: -0.04em;
       line-height: 1.05;
+    }
+
+    .hero-star {
+      width: 0.42em;
+      height: 0.42em;
+      margin-left: 0.08em;
+      align-self: flex-start;
+      margin-top: -0.06em;
+      filter: drop-shadow(0 0 14px rgba(180, 72, 250, 0.55));
+      animation: starTwinkle 4.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.95; }
+      50%      { transform: scale(1.12) rotate(12deg); opacity: 1; }
     }
 
     .first-letter-wrap {
@@ -280,9 +314,9 @@
     .slogan {
       margin-top: 14px;
       font-size: clamp(1.25rem, 2.6vw, 1.75rem);
-      font-weight: 650;
+      font-weight: 600;
       letter-spacing: -0.025em;
-      background-image: linear-gradient(110deg, #ff881a 0%, #ff3377 35%, #634cf0 68%, #ff881a 100%);
+      background-image: linear-gradient(110deg, #8B6EFF 0%, #B448FA 35%, #DC9BFF 68%, #8B6EFF 100%);
       background-size: 220% auto;
       -webkit-background-clip: text;
       background-clip: text;
@@ -373,10 +407,10 @@
       font-size: 14.5px;
       font-weight: 600;
       letter-spacing: -0.01em;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.16s ease, opacity 0.16s ease;
+      box-shadow: var(--shadow-sm), 0 0 0 1px rgba(180, 72, 250, 0.16);
+      transition: transform 0.16s ease, box-shadow 0.18s ease, opacity 0.16s ease;
     }
-    .btn-primary:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.95; box-shadow: 0 8px 28px rgba(180, 72, 250, 0.28); }
     .btn-primary:active { transform: scale(0.98); }
 
     .btn-secondary {
@@ -435,8 +469,8 @@
     }
 
     .anim-card.highlight {
-      border-color: rgba(255, 51, 119, 0.35);
-      box-shadow: 0 0 0 1px rgba(255, 51, 119, 0.10);
+      border-color: rgba(180, 72, 250, 0.42);
+      box-shadow: 0 0 0 1px rgba(180, 72, 250, 0.14), 0 10px 30px rgba(180, 72, 250, 0.10);
     }
 
     .anim-head {
@@ -456,8 +490,8 @@
     }
     .badge-slow { background: rgba(255, 149, 0, 0.14); color: #d97706; }
     html[data-resolved-theme="dark"] .badge-slow { color: #fbbf24; }
-    .badge-fast { background: rgba(48, 209, 88, 0.15); color: #16a34a; }
-    html[data-resolved-theme="dark"] .badge-fast { color: #4ade80; }
+    .badge-fast { background: rgba(57, 217, 138, 0.15); color: #16a34a; }
+    html[data-resolved-theme="dark"] .badge-fast { color: #39D98A; }
 
     /* Animated stage showing sticky 500ms vs 0ms snap drop */
     .anim-stage {
@@ -508,8 +542,8 @@
     }
 
     .anim-cursor.fast {
-      background: #ff3377;
-      box-shadow: 0 0 0 5px rgba(255, 51, 119, 0.25);
+      background: var(--ploma-violet);
+      box-shadow: 0 0 0 5px rgba(180, 72, 250, 0.28);
     }
 
     /* macOS sticky animation: window keeps drifting after finger lifts */
@@ -539,8 +573,8 @@
 
     @keyframes snapWinDrag {
       0%, 14%   { transform: translateX(0px); border-color: var(--border-strong); }
-      48%       { transform: translateX(148px); border-color: #ff3377; }
-      50%, 92%  { transform: translateX(148px); border-color: #30d158; } /* instant 0ms drop! */
+      48%       { transform: translateX(148px); border-color: #B448FA; }
+      50%, 92%  { transform: translateX(148px); border-color: #39D98A; } /* instant 0ms drop! */
       100%      { transform: translateX(0px); }
     }
     @keyframes snapCurDrag {
@@ -607,13 +641,13 @@
       color: var(--text-secondary);
     }
     .metric-pill.active {
-      border-color: #ff3377;
-      color: #ff3377;
+      border-color: var(--ploma-violet);
+      color: var(--ploma-violet);
       font-weight: 600;
     }
     .metric-pill.dropped {
-      border-color: #30d158;
-      color: #30d158;
+      border-color: var(--ploma-green);
+      color: var(--ploma-green);
       font-weight: 600;
     }
 
@@ -644,8 +678,8 @@
 
     .drag-box.dragging {
       cursor: grabbing;
-      border-color: #ff3377;
-      box-shadow: 0 18px 40px rgba(255, 51, 119, 0.22);
+      border-color: var(--ploma-violet);
+      box-shadow: 0 18px 40px rgba(180, 72, 250, 0.26);
     }
 
     .drag-box-bar {
@@ -742,7 +776,7 @@
       align-items: center;
       gap: 6px;
     }
-    .hw-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #30d158; }
+    .hw-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ploma-violet); }
 
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .stat-box {
@@ -764,11 +798,11 @@
     /* Animated Video Timeline Scrubber Card */
     .video-mock {
       border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #0e0e11;
-      color: #f5f5f7;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: #07090D;
+      color: #F4F4F5;
       padding: 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -780,9 +814,9 @@
       height: 118px;
       border-radius: 10px;
       background:
-        radial-gradient(circle at 25% 30%, rgba(255, 136, 26, 0.30), transparent 55%),
-        radial-gradient(circle at 75% 70%, rgba(99, 76, 240, 0.36), transparent 60%),
-        linear-gradient(135deg, #17171d, #0c0c10);
+        radial-gradient(circle at 72% 24%, rgba(180, 72, 250, 0.34), transparent 56%),
+        radial-gradient(circle at 28% 72%, rgba(124, 92, 255, 0.26), transparent 60%),
+        linear-gradient(135deg, #0D0E13, #07090D);
       overflow: hidden;
       display: grid;
       place-items: center;
@@ -808,9 +842,9 @@
       font-weight: 600;
       padding: 3px 8px;
       border-radius: 9999px;
-      background: rgba(48, 209, 88, 0.18);
-      color: #4ade80;
-      border: 1px solid rgba(48, 209, 88, 0.30);
+      background: rgba(57, 217, 138, 0.16);
+      color: #39D98A;
+      border: 1px solid rgba(57, 217, 138, 0.30);
     }
 
     .video-controls {
@@ -854,7 +888,7 @@
       height: 14px;
       border-radius: 50%;
       background: #ffffff;
-      box-shadow: 0 0 0 4px rgba(255, 51, 119, 0.32), 0 2px 6px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 0 4px rgba(180, 72, 250, 0.36), 0 2px 6px rgba(0, 0, 0, 0.5);
       transform: translate(-50%, -50%);
       animation: videoScrubThumb 4.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
@@ -943,7 +977,7 @@
   </style>
   <script>
     (() => {
-      const saved = localStorage.getItem('aera-theme') || localStorage.getItem('snapdrag-theme') || 'system';
+      const saved = localStorage.getItem('aera-theme') || localStorage.getItem('snapdrag-theme') || 'dark';
       const resolved = saved === 'system'
         ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
         : saved;
@@ -957,22 +991,24 @@
   <header class="header-wrap">
     <nav class="header-bar" aria-label="Main navigation">
       <a href="#" class="brand">
-        <svg class="brand-icon" viewBox="0 0 1024 1024" aria-hidden="true">
+        <svg class="brand-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="navBg" x1="50%" y1="0%" x2="50%" y2="100%">
-              <stop offset="0%" stop-color="#2c2c32"/>
-              <stop offset="100%" stop-color="#17171b"/>
-            </linearGradient>
-            <linearGradient id="navA" x1="18%" y1="18%" x2="82%" y2="82%">
-              <stop offset="0%" stop-color="#ff881a"/>
-              <stop offset="50%" stop-color="#ff3377"/>
-              <stop offset="100%" stop-color="#634cf0"/>
+            <radialGradient id="navGlow" cx="72%" cy="22%" r="72%">
+              <stop offset="0%" stop-color="#B448FA" stop-opacity="0.34"/>
+              <stop offset="50%" stop-color="#7C5CFF" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#07090D" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="navStar" x1="40.5" y1="11" x2="55.5" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8B6EFF"/>
+              <stop offset="52%" stop-color="#B448FA"/>
+              <stop offset="100%" stop-color="#DC9BFF"/>
             </linearGradient>
           </defs>
-          <rect x="48" y="48" width="928" height="928" rx="220" fill="url(#navBg)" stroke="rgba(255,255,255,0.16)" stroke-width="24"/>
-          <g transform="translate(512 512) skewX(-4.5) translate(-512 -512)">
-            <path fill-rule="evenodd" d="M 464 266 C 478 238 546 238 560 266 L 774 756 Q 780 774 760 774 L 682 774 Q 670 774 666 760 L 624 668 C 568 648 456 648 400 668 L 358 760 Q 354 774 342 774 L 264 774 Q 244 774 250 756 Z M 512 404 L 435 586 Q 512 574 589 586 Z" fill="url(#navA)"/>
-          </g>
+          <rect width="64" height="64" rx="16" fill="#07090D"/>
+          <rect width="64" height="64" rx="16" fill="url(#navGlow)"/>
+          <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+          <path fill-rule="evenodd" d="M 24.2 21 L 29.8 21 L 41.2 52 L 35.5 52 L 32.6 44 L 21.4 44 L 18.5 52 L 12.8 52 Z M 27 27.6 L 23 39.2 L 31 39.2 Z" fill="#F8F8FA"/>
+          <path d="M 48 11 C 48 16.5, 50 18.5, 55.5 18.5 C 50 18.5, 48 20.5, 48 26 C 48 20.5, 46 18.5, 40.5 18.5 C 46 18.5, 48 16.5, 48 11 Z" fill="url(#navStar)"/>
         </svg>
         <span>Aera</span>
       </a>
@@ -1025,7 +1061,7 @@
       <div class="hero-center">
         <div class="hero-badge">
           <span class="hero-badge-dot"></span>
-          <span data-i18n="heroBadge">v1.6 · macOS 13+ · Apple &amp; OpenCore</span>
+          <span data-i18n="heroBadge">v1.6.1 · macOS 13+ · Apple &amp; OpenCore</span>
         </div>
 
         <h1>
@@ -1049,7 +1085,16 @@
               <rect x="10" y="66" width="76" height="20" rx="10" fill="url(#hatFur)"/>
               <!-- Fluffy white pom-pom at tip -->
               <circle cx="104" cy="48" r="11" fill="url(#hatFur)"/>
-            </svg></span>era
+            </svg></span>era<svg class="hero-star" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="heroStarGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#8B6EFF"/>
+                  <stop offset="52%" stop-color="#B448FA"/>
+                  <stop offset="100%" stop-color="#DC9BFF"/>
+                </linearGradient>
+              </defs>
+              <path d="M 12 2 C 12 9.3, 14.7 12, 22 12 C 14.7 12, 12 14.7, 12 22 C 12 14.7, 9.3 12, 2 12 C 9.3 12, 12 9.3, 12 2 Z" fill="url(#heroStarGrad)"/>
+            </svg>
         </h1>
 
         <div class="slogan" data-i18n="slogan">Double-tap. Drag. Drop instantly.</div>
@@ -1301,7 +1346,7 @@
         pageTitle: 'Aera — Double-tap. Drag. Drop instantly.',
         navTest: 'Live Test',
         navCompat: 'Compatibility',
-        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6.1 · macOS 13+ · Apple & OpenCore',
         slogan: 'Double-tap. Drag. Drop instantly.',
         heroSub: 'Zero-delay double-tap dragging for windows, video timelines, and pixel-accurate text selection on macOS — just like Windows Precision Touchpad. Supports Apple Trackpads & OpenCore I2C / PS2 / HID touchpads.',
         downloadBtn: 'Download (.dmg)',
@@ -1345,7 +1390,7 @@
         pageTitle: 'Aera — Klepni dvakrát. Táhni. Pusť okamžitě.',
         navTest: 'Test',
         navCompat: 'Kompatibilita',
-        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6.1 · macOS 13+ · Apple & OpenCore',
         slogan: 'Klepni dvakrát. Táhni. Pusť okamžitě.',
         heroSub: 'Double-tap přetahování oken, posouvání videí i přesné označování textu pro macOS s 0 ms zpožděním při puštění prstu — přesně jako na Windows Precision Touchpadu. Funguje na Apple Trackpadu i OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Stáhnout (.dmg)',
@@ -1389,7 +1434,7 @@
         pageTitle: 'Aera — Klepni dvakrát. Ťahaj. Pusť okamžite.',
         navTest: 'Živý test',
         navCompat: 'Kompatibilita',
-        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6.1 · macOS 13+ · Apple & OpenCore',
         slogan: 'Klepni dvakrát. Ťahaj. Pusť okamžite.',
         heroSub: 'Double-tap ťahanie okien, pretáčanie videí aj presné označovanie textu pre macOS s 0 ms oneskorením pri pustení prsta — presne ako na Windows Precision Touchpade. Funguje na Apple Trackpade aj OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Stiahnuť (.dmg)',
@@ -1433,7 +1478,7 @@
         pageTitle: 'Aera — Doppeltippen. Ziehen. Sofort loslassen.',
         navTest: 'Live-Test',
         navCompat: 'Kompatibilität',
-        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6.1 · macOS 13+ · Apple & OpenCore',
         slogan: 'Doppeltippen. Ziehen. Sofort loslassen.',
         heroSub: 'Verzögerungsfreies Doppeltipp-Ziehen für Fenster, Video-Timelines und präzise Textauswahl unter macOS — genau wie auf einem Windows Precision Touchpad. Unterstützt Apple Trackpads & OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Laden (.dmg)',
@@ -1477,7 +1522,7 @@
         pageTitle: 'Aera — Doble toque. Arrastra. Suelta al instante.',
         navTest: 'Prueba en vivo',
         navCompat: 'Compatibilidad',
-        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6.1 · macOS 13+ · Apple & OpenCore',
         slogan: 'Doble toque. Arrastra. Suelta al instante.',
         heroSub: 'Arrastre con doble toque sin retraso para ventanas, líneas de tiempo de vídeo y selección precisa de texto en macOS — exactamente como en Windows Precision Touchpad. Compatible con Apple Trackpads y OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Descargar (.dmg)',
@@ -1521,7 +1566,7 @@
         pageTitle: 'Aera — Doppio tocco. Trascina. Rilascia all’istante.',
         navTest: 'Test dal vivo',
         navCompat: 'Compatibilità',
-        heroBadge: 'v1.6 · macOS 13+ · Apple & OpenCore',
+        heroBadge: 'v1.6.1 · macOS 13+ · Apple & OpenCore',
         slogan: 'Doppio tocco. Trascina. Rilascia all’istante.',
         heroSub: 'Trascinamento con doppio tocco senza ritardo per finestre, timeline video e selezione precisa del testo su macOS — proprio come su Windows Precision Touchpad. Supporta Apple Trackpad e OpenCore (VoodooI2C / VoodooPS2 / HID).',
         downloadBtn: 'Scarica (.dmg)',
