@@ -23,10 +23,10 @@
       --text-secondary: #5B5F6E;
       --muted: #7C8091;
       --snow-color: rgba(124, 92, 255, 0.34);
-      --ploma-violet: #9E3CE8;
-      --ploma-indigo: #6355D4;
-      --ploma-lilac: #C06BFF;
-      --ploma-green: #16A34A;
+      --accent-violet: #9E3CE8;
+      --accent-indigo: #6355D4;
+      --accent-lilac: #C06BFF;
+      --accent-green: #16A34A;
       --accent: linear-gradient(120deg, #6355D4 0%, #9E3CE8 52%, #C06BFF 100%);
       --btn-bg: #0E1018;
       --btn-text: #FAFBFD;
@@ -49,10 +49,10 @@
       --text-secondary: #9698A3;
       --muted: #7A7D8A;
       --snow-color: rgba(220, 155, 255, 0.52);
-      --ploma-violet: #B448FA;
-      --ploma-indigo: #7C5CFF;
-      --ploma-lilac: #DC9BFF;
-      --ploma-green: #39D98A;
+      --accent-violet: #B448FA;
+      --accent-indigo: #7C5CFF;
+      --accent-lilac: #DC9BFF;
+      --accent-green: #39D98A;
       --accent: linear-gradient(120deg, #8B6EFF 0%, #B448FA 52%, #DC9BFF 100%);
       --btn-bg: #F8F8FA;
       --btn-text: #07090D;
@@ -260,7 +260,7 @@
       background: var(--surface-subtle);
       margin-bottom: 28px;
     }
-    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ploma-violet); box-shadow: 0 0 10px rgba(180, 72, 250, 0.65); }
+    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-violet); box-shadow: 0 0 10px rgba(180, 72, 250, 0.65); }
 
     .hero h1 {
       position: relative;
@@ -542,7 +542,7 @@
     }
 
     .anim-cursor.fast {
-      background: var(--ploma-violet);
+      background: var(--accent-violet);
       box-shadow: 0 0 0 5px rgba(180, 72, 250, 0.28);
     }
 
@@ -641,13 +641,13 @@
       color: var(--text-secondary);
     }
     .metric-pill.active {
-      border-color: var(--ploma-violet);
-      color: var(--ploma-violet);
+      border-color: var(--accent-violet);
+      color: var(--accent-violet);
       font-weight: 600;
     }
     .metric-pill.dropped {
-      border-color: var(--ploma-green);
-      color: var(--ploma-green);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
       font-weight: 600;
     }
 
@@ -678,7 +678,7 @@
 
     .drag-box.dragging {
       cursor: grabbing;
-      border-color: var(--ploma-violet);
+      border-color: var(--accent-violet);
       box-shadow: 0 18px 40px rgba(180, 72, 250, 0.26);
     }
 
@@ -776,7 +776,7 @@
       align-items: center;
       gap: 6px;
     }
-    .hw-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ploma-violet); }
+    .hw-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-violet); }
 
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .stat-box {
@@ -1319,7 +1319,7 @@
   </main>
 
   <footer>
-    <span>© 2026 Aera · ConradZn · MIT License</span>
+    <span>© 2026 Aera · developed by <a href="https://github.com/ConradZn" target="_blank" rel="noopener noreferrer" style="font-weight:600; color:var(--text);">ConradZn</a> · MIT License</span>
     <div class="footer-links">
       <a href="https://github.com/ConradZn/Aera" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://github.com/ConradZn/Aera/releases" target="_blank" rel="noopener noreferrer">Releases</a>
