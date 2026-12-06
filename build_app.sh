@@ -19,6 +19,11 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 cp "$BIN_PATH" "$MACOS_DIR/Aera"
 chmod +x "$MACOS_DIR/Aera"
 
+mkdir -p "$SCRIPT_DIR/assets"
+"$BIN_PATH" --render-icons "$SCRIPT_DIR/assets"
+iconutil -c icns "$SCRIPT_DIR/assets/AppIcon.iconset" -o "$SCRIPT_DIR/assets/AppIcon.icns"
+rm -rf "$SCRIPT_DIR/assets/AppIcon.iconset"
+
 if [ -f "$SCRIPT_DIR/assets/AppIcon.icns" ]; then
     cp "$SCRIPT_DIR/assets/AppIcon.icns" "$RESOURCES_DIR/AppIcon.icns"
 fi
