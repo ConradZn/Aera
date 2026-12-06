@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon-1024.png" width="128" height="128" alt="Aera Icon" />
+  <img src="assets/icon-1024.png?v=1.6.1" width="128" height="128" alt="Aera Icon" />
 </p>
 
 <h1 align="center">Aera</h1>
