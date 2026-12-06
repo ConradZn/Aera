@@ -52,7 +52,7 @@ func makeStarPath(in rect: CGRect) -> CGPath {
     return p
 }
 
-/// Renders the Ploma-family macOS app icon (obsidian #07090D + violet radial glow + #F8F8FA "A" + violet sparkle star).
+/// Renders the PrismUI-family macOS app icon (obsidian #07090D + violet radial glow + #F8F8FA "A" + violet sparkle star).
 func renderIcon(pixelSize: Int) -> Data {
     let size = CGFloat(pixelSize)
     let cs = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -97,7 +97,7 @@ func renderIcon(pixelSize: Int) -> Data {
     ctx.setFillColor(CGColor(colorSpace: cs, components: [0.0275, 0.0353, 0.0510, 1.0])!)
     ctx.fill(rect)
 
-    // Ploma radial violet ambient glow (cx=72%, cy=22% from top, r=72%)
+    // PrismUI radial violet ambient glow (cx=72%, cy=22% from top, r=72%)
     let glowCenter = CGPoint(
         x: rect.minX + rect.width * 0.72,
         y: rect.minY + rect.height * 0.78
@@ -137,7 +137,7 @@ func renderIcon(pixelSize: Int) -> Data {
     ctx.setFillColor(CGColor(colorSpace: cs, components: [0.973, 0.973, 0.980, 1.0])!)
     ctx.fillPath(using: .evenOdd)
 
-    // Ploma 4-point violet sparkle star (#8B6EFF -> #B448FA -> #DC9BFF)
+    // PrismUI 4-point violet sparkle star (#8B6EFF -> #B448FA -> #DC9BFF)
     let starPath = makeStarPath(in: rect)
     ctx.saveGState()
     ctx.addPath(starPath)
@@ -189,7 +189,7 @@ for (name, px) in sizes {
     }
 }
 
-// Export exact matching Ploma-style SVG for website navbar & favicon
+// Export exact matching PrismUI SVG for website navbar & favicon
 let svgContent = """
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
@@ -213,4 +213,4 @@ let svgContent = """
 """
 try svgContent.write(to: docsDir.appendingPathComponent("favicon.svg"), atomically: true, encoding: .utf8)
 
-print("Generated Ploma-style Aera iconset, icon-1024.png, apple-touch-icon.png, and favicon.svg!")
+print("Generated PrismUI Aera iconset, icon-1024.png, apple-touch-icon.png, and favicon.svg!")
