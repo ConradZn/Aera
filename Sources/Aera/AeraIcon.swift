@@ -2,82 +2,57 @@ import AppKit
 import SwiftUI
 import CoreGraphics
 
-/// Renders the custom geometric "A" + 4-point violet sparkle logo for Aera:
-/// - Menu bar: crisp geometric "A", with the violet violet 4-point star lighting up whenever a finger touches the trackpad
-/// - Panel & App icon: deep obsidian (#07090D) + violet radial glow (#B448FA / #7C5CFF) + pure white (#F8F8FA) "A" + violet sparkle star
+/// Renders the custom Tahoe Liquid Glass purple "A" + cutout star logo for Aera:
+/// - Menu bar: centered sculpted "A" with violet 4-point star lighting up on trackpad touch
+/// - App & Panel icon: vibrant Tahoe purple liquid-glass squircle + centered sculpted "A" with star cutout
 enum AeraIcon {
-    // Shared 64x64 design grid (matching custom exact proportions & colors)
     private static func mapPoint(_ x: CGFloat, _ y: CGFloat, in rect: CGRect) -> CGPoint {
         let sx = rect.width / 64.0
         let sy = rect.height / 64.0
-        // Convert SVG y-down (0..64) into CoreGraphics y-up
         return CGPoint(x: rect.minX + x * sx, y: rect.minY + (64.0 - y) * sy)
     }
 
-    /// Geometric Bauhaus "A" path matching custom 5.2-unit stroke weight & visual footprint.
-    static func makeAPath(in rect: CGRect) -> CGPath {
+    /// Draws the centered sculpted modern "A" (arch + floating rounded crossbar) via crisp round-cap strokes.
+    private static func strokeSculptedA(in ctx: CGContext, rect: CGRect) {
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
+        let sw = rect.width * (6.7 / 64.0)
+
+        ctx.setLineWidth(sw)
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+
+        // Main smooth arched A legs (perfectly centered at x = 32.0, bounds x: 16..48, y: 15..49)
+        let arch = CGMutablePath()
+        arch.move(to: pt(17.2, 48.0))
+        arch.addLine(to: pt(29.3, 18.6))
+        arch.addQuadCurve(to: pt(34.7, 18.6), control: pt(32.0, 12.2))
+        arch.addLine(to: pt(46.8, 48.0))
+        ctx.addPath(arch)
+        ctx.strokePath()
+
+        // Clean sculpted inner crossbar (slightly arched upward for organic modern polish)
+        let bar = CGMutablePath()
+        bar.move(to: pt(23.2, 37.8))
+        bar.addQuadCurve(to: pt(40.8, 37.8), control: pt(32.0, 35.8))
+        ctx.addPath(bar)
+        ctx.strokePath()
+    }
+
+    static func makeStarPath(cx: CGFloat, cy: CGFloat, r: CGFloat, in rect: CGRect) -> CGPath {
         let p = CGMutablePath()
         func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
+        let k = r * 0.255
 
-        // Outer silhouette (flat geometric apex & feet, 5.2-unit stroke thickness)
-        p.move(to: pt(24.2, 21.0))
-        p.addLine(to: pt(29.8, 21.0))
-        p.addLine(to: pt(41.2, 52.0))
-        p.addLine(to: pt(35.5, 52.0))
-        p.addLine(to: pt(32.6, 44.0))
-        p.addLine(to: pt(21.4, 44.0))
-        p.addLine(to: pt(18.5, 52.0))
-        p.addLine(to: pt(12.8, 52.0))
+        p.move(to: pt(cx, cy - r))
+        p.addCurve(to: pt(cx + r, cy), control1: pt(cx, cy - k), control2: pt(cx + k, cy))
+        p.addCurve(to: pt(cx, cy + r), control1: pt(cx + k, cy), control2: pt(cx, cy + k))
+        p.addCurve(to: pt(cx - r, cy), control1: pt(cx, cy + k), control2: pt(cx - k, cy))
+        p.addCurve(to: pt(cx, cy - r), control1: pt(cx - k, cy), control2: pt(cx, cy - k))
         p.closeSubpath()
-
-        // Inner triangular cutout
-        p.move(to: pt(27.0, 27.6))
-        p.addLine(to: pt(23.0, 39.2))
-        p.addLine(to: pt(31.0, 39.2))
-        p.closeSubpath()
-
         return p
     }
 
-    /// Exact violet Studio 4-point sparkle star path centered at (48, 18.5) in 64x64 grid.
-    static func makeStarPath(in rect: CGRect) -> CGPath {
-        let p = CGMutablePath()
-        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
-
-        p.move(to: pt(48.0, 11.0))
-        p.addCurve(to: pt(55.5, 18.5), control1: pt(48.0, 16.5), control2: pt(50.0, 18.5))
-        p.addCurve(to: pt(48.0, 26.0), control1: pt(50.0, 18.5), control2: pt(48.0, 20.5))
-        p.addCurve(to: pt(40.5, 18.5), control1: pt(48.0, 20.5), control2: pt(46.0, 18.5))
-        p.addCurve(to: pt(48.0, 11.0), control1: pt(46.0, 18.5), control2: pt(48.0, 16.5))
-        p.closeSubpath()
-
-        return p
-    }
-
-    /// Draws the violet Studio 4-point star filled with the signature #8B6EFF -> #B448FA -> #DC9BFF gradient.
-    private static func drawVioletStar(in ctx: CGContext, rect: CGRect, cs: CGColorSpace) {
-        let starPath = makeStarPath(in: rect)
-        ctx.saveGState()
-        ctx.addPath(starPath)
-        ctx.clip()
-
-        let starColors = [
-            CGColor(colorSpace: cs, components: [0.545, 0.431, 1.000, 1.0])!, // #8B6EFF
-            CGColor(colorSpace: cs, components: [0.706, 0.282, 0.980, 1.0])!, // #B448FA
-            CGColor(colorSpace: cs, components: [0.863, 0.608, 1.000, 1.0])!  // #DC9BFF
-        ] as CFArray
-        let starGrad = CGGradient(colorsSpace: cs, colors: starColors, locations: [0.0, 0.52, 1.0])!
-        ctx.drawLinearGradient(
-            starGrad,
-            start: mapPoint(40.5, 11.0, in: rect),
-            end: mapPoint(55.5, 26.0, in: rect),
-            options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
-        )
-        ctx.restoreGState()
-    }
-
-    /// Menu bar icon: crisp geometric "A" (adapts to light/dark menu bar), plus the violet violet
-    /// 4-point sparkle star lighting up whenever a finger touches the trackpad!
+    /// Menu bar icon: centered sculpted "A" + violet star lighting up on touch!
     static func menuBarImage(isTouching: Bool, isDragging: Bool, isWarning: Bool) -> NSImage {
         let size = NSSize(width: 20, height: 18)
         let showStar = isTouching || isDragging
@@ -87,22 +62,34 @@ enum AeraIcon {
             ctx.setAllowsAntialiasing(true)
             ctx.setShouldAntialias(true)
 
-            // Map our 64x64 grid cleanly inside the 20x18 menu bar box so both "A" and the
-            // upper-right star sit crisply without clipping.
-            let gridRect = CGRect(x: -1.8, y: -2.6, width: 24.0, height: 24.0)
+            let gridRect = CGRect(x: -1.6, y: -2.6, width: 23.2, height: 23.2)
 
-            // Draw crisp "A" using system menu bar foreground color
-            let aPath = makeAPath(in: gridRect)
+            // Draw A with optional star cutout when touching
             ctx.saveGState()
-            ctx.addPath(aPath)
-            ctx.setFillColor(NSColor.labelColor.cgColor)
-            ctx.fillPath(using: .evenOdd)
+            ctx.beginTransparencyLayer(in: rect, auxiliaryInfo: nil)
+            ctx.setStrokeColor(NSColor.labelColor.cgColor)
+            strokeSculptedA(in: ctx, rect: gridRect)
+            if showStar {
+                ctx.setBlendMode(.clear)
+                ctx.addPath(makeStarPath(cx: 43.2, cy: 23.5, r: 10.8, in: gridRect))
+                ctx.fillPath()
+            }
+            ctx.endTransparencyLayer()
             ctx.restoreGState()
 
             if showStar {
-                // Slightly larger sparkle in menu bar for crisp Retina visibility
-                let starGrid = CGRect(x: -2.4, y: -3.0, width: 25.2, height: 25.2)
-                drawVioletStar(in: ctx, rect: starGrid, cs: cs)
+                let starPath = makeStarPath(cx: 43.2, cy: 23.5, r: 8.6, in: gridRect)
+                ctx.saveGState()
+                ctx.addPath(starPath)
+                ctx.clip()
+                let cols = [
+                    CGColor(colorSpace: cs, components: [0.58, 0.44, 1.0, 1.0])!,
+                    CGColor(colorSpace: cs, components: [0.74, 0.34, 0.99, 1.0])!,
+                    CGColor(colorSpace: cs, components: [0.91, 0.72, 1.0, 1.0])!
+                ] as CFArray
+                let grad = CGGradient(colorsSpace: cs, colors: cols, locations: [0.0, 0.5, 1.0])!
+                ctx.drawLinearGradient(grad, start: mapPoint(34, 14, in: gridRect), end: mapPoint(52, 33, in: gridRect), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+                ctx.restoreGState()
             } else if isWarning {
                 let dotRect = CGRect(x: rect.maxX - 5.2, y: 1.5, width: 4.2, height: 4.2)
                 ctx.addEllipse(in: dotRect)
@@ -111,14 +98,12 @@ enum AeraIcon {
             }
             return true
         }
-        // Monochrome template when idle so macOS renders native menu bar contrast;
-        // non-template when the violet star (or orange warning dot) is active so colors shine!
         img.isTemplate = (!showStar && !isWarning)
         return img
     }
 
-    /// Full-color custom Aera squircle icon (#07090D + violet radial glow + #F8F8FA "A" + violet star).
-    static func fullColorNSImage(size: CGFloat) -> NSImage {
+    /// Full-color macOS Tahoe Liquid Glass purple squircle icon with centered sculpted "A" + cutout star.
+    static func fullColorNSImage(size: CGFloat, padded: Bool = false) -> NSImage {
         let nsSize = NSSize(width: size, height: size)
         return NSImage(size: nsSize, flipped: false) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
@@ -126,51 +111,119 @@ enum AeraIcon {
             ctx.setAllowsAntialiasing(true)
             ctx.setShouldAntialias(true)
 
-            let tileRect = rect.insetBy(dx: 0.5, dy: 0.5)
-            let r = tileRect.width * 0.25
-            let bgPath = CGPath(roundedRect: tileRect, cornerWidth: r, cornerHeight: r, transform: nil)
+            let inset = padded ? rect.width * 0.0975 : 0.5
+            let tileRect = rect.insetBy(dx: inset, dy: inset)
+            let cornerR = tileRect.width * 0.225
+            let bgPath = CGPath(roundedRect: tileRect, cornerWidth: cornerR, cornerHeight: cornerR, transform: nil)
+
+            if padded {
+                ctx.saveGState()
+                ctx.setShadow(
+                    offset: CGSize(width: 0, height: -rect.width * 0.018),
+                    blur: rect.width * 0.036,
+                    color: CGColor(colorSpace: cs, components: [0.06, 0.02, 0.14, 0.42])!
+                )
+                ctx.addPath(bgPath)
+                ctx.setFillColor(CGColor(colorSpace: cs, components: [0.35, 0.12, 0.72, 1.0])!)
+                ctx.fillPath()
+                ctx.restoreGState()
+            }
 
             ctx.saveGState()
             ctx.addPath(bgPath)
             ctx.clip()
 
-            // Solid obsidian base (#07090D)
-            ctx.setFillColor(CGColor(colorSpace: cs, components: [0.0275, 0.0353, 0.0510, 1.0])!)
-            ctx.fill(tileRect)
-
-            // violet radial violet ambient glow behind the star (cx=72%, cy=22% from top, r=72%)
-            let glowCenter = CGPoint(
-                x: tileRect.minX + tileRect.width * 0.72,
-                y: tileRect.minY + tileRect.height * 0.78
-            )
-            let glowColors = [
-                CGColor(colorSpace: cs, components: [0.706, 0.282, 0.980, 0.34])!, // #B448FA @ 34%
-                CGColor(colorSpace: cs, components: [0.486, 0.361, 1.000, 0.16])!, // #7C5CFF @ 16%
-                CGColor(colorSpace: cs, components: [0.0275, 0.0353, 0.0510, 0.0])!
+            // Rich vibrant Tahoe purple-violet liquid glass gradient
+            let bgColors = [
+                CGColor(colorSpace: cs, components: [0.655, 0.345, 1.000, 1.0])!, // #A758FF top
+                CGColor(colorSpace: cs, components: [0.490, 0.184, 0.945, 1.0])!, // #7D2FF1 mid
+                CGColor(colorSpace: cs, components: [0.278, 0.086, 0.620, 1.0])!  // #47169E bottom
             ] as CFArray
-            let glowGrad = CGGradient(colorsSpace: cs, colors: glowColors, locations: [0.0, 0.50, 1.0])!
+            let bgGrad = CGGradient(colorsSpace: cs, colors: bgColors, locations: [0.0, 0.48, 1.0])!
+            ctx.drawLinearGradient(
+                bgGrad,
+                start: CGPoint(x: tileRect.midX, y: tileRect.maxY),
+                end: CGPoint(x: tileRect.midX, y: tileRect.minY),
+                options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+            )
+
+            // Liquid Glass top specular dome light
+            let topHighlightCenter = CGPoint(x: tileRect.midX, y: tileRect.maxY + tileRect.height * 0.12)
+            let topGlowColors = [
+                CGColor(colorSpace: cs, components: [1.0, 0.96, 1.0, 0.34])!,
+                CGColor(colorSpace: cs, components: [0.92, 0.78, 1.0, 0.10])!,
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.0])!
+            ] as CFArray
+            let topGlow = CGGradient(colorsSpace: cs, colors: topGlowColors, locations: [0.0, 0.52, 1.0])!
             ctx.drawRadialGradient(
-                glowGrad,
-                startCenter: glowCenter,
+                topGlow,
+                startCenter: topHighlightCenter,
                 startRadius: 0,
-                endCenter: glowCenter,
-                endRadius: tileRect.width * 0.72,
+                endCenter: topHighlightCenter,
+                endRadius: tileRect.width * 0.78,
                 options: [.drawsAfterEndLocation]
             )
 
-            // Crisp off-white geometric "A" (#F8F8FA)
-            let aPath = makeAPath(in: tileRect)
-            ctx.addPath(aPath)
-            ctx.setFillColor(CGColor(colorSpace: cs, components: [0.973, 0.973, 0.980, 1.0])!)
-            ctx.fillPath(using: .evenOdd)
+            // Soft lilac glow behind the star cutout
+            let bloomCenter = mapPoint(42.0, 24.5, in: tileRect)
+            let bloomColors = [
+                CGColor(colorSpace: cs, components: [0.96, 0.74, 1.0, 0.40])!,
+                CGColor(colorSpace: cs, components: [0.75, 0.38, 1.0, 0.0])!
+            ] as CFArray
+            let bloom = CGGradient(colorsSpace: cs, colors: bloomColors, locations: [0.0, 1.0])!
+            ctx.drawRadialGradient(
+                bloom,
+                startCenter: bloomCenter,
+                startRadius: 0,
+                endCenter: bloomCenter,
+                endRadius: tileRect.width * 0.44,
+                options: [.drawsAfterEndLocation]
+            )
 
-            // violet violet 4-point sparkle star
-            drawVioletStar(in: ctx, rect: tileRect, cs: cs)
+            // Centered sculpted "A" with crisp knockout cutout for the star on its upper-right shoulder
+            ctx.saveGState()
+            ctx.setShadow(
+                offset: CGSize(width: 0, height: -tileRect.height * 0.022),
+                blur: tileRect.width * 0.045,
+                color: CGColor(colorSpace: cs, components: [0.16, 0.03, 0.36, 0.48])!
+            )
+            ctx.beginTransparencyLayer(in: tileRect, auxiliaryInfo: nil)
+            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.98])!)
+            strokeSculptedA(in: ctx, rect: tileRect)
+            // Carve clean star-shaped notch right out of the A's upper-right stroke
+            ctx.setBlendMode(.clear)
+            ctx.addPath(makeStarPath(cx: 42.0, cy: 24.5, r: 10.6, in: tileRect))
+            ctx.fillPath()
+            ctx.endTransparencyLayer()
+            ctx.restoreGState()
 
-            // Subtle white rim border (rgba(255,255,255,0.14))
+            // Crisp luminous glass star nestled inside the cutout
+            let starPath = makeStarPath(cx: 42.0, cy: 24.5, r: 8.2, in: tileRect)
+            ctx.saveGState()
+            ctx.setShadow(
+                offset: CGSize(width: 0, height: -tileRect.height * 0.015),
+                blur: tileRect.width * 0.04,
+                color: CGColor(colorSpace: cs, components: [0.22, 0.04, 0.45, 0.38])!
+            )
+            ctx.addPath(starPath)
+            ctx.clip()
+            let starCols = [
+                CGColor(colorSpace: cs, components: [1.00, 1.00, 1.00, 0.98])!,
+                CGColor(colorSpace: cs, components: [0.93, 0.82, 1.00, 0.92])!
+            ] as CFArray
+            let starGrad = CGGradient(colorsSpace: cs, colors: starCols, locations: [0.0, 1.0])!
+            ctx.drawLinearGradient(
+                starGrad,
+                start: mapPoint(34, 16, in: tileRect),
+                end: mapPoint(50, 33, in: tileRect),
+                options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+            )
+            ctx.restoreGState()
+
+            // Liquid Glass inner edge rim highlight
             ctx.addPath(bgPath)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.14])!)
-            ctx.setLineWidth(max(1.0, tileRect.width * (1.5 / 64.0)))
+            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.28])!)
+            ctx.setLineWidth(max(1.0, tileRect.width * (1.8 / 64.0)))
             ctx.strokePath()
 
             ctx.restoreGState()
@@ -179,12 +232,11 @@ enum AeraIcon {
     }
 }
 
-/// SwiftUI wrapper displaying the crisp full-color custom Aera app icon.
 struct AeraIconView: View {
     let size: CGFloat
 
     var body: some View {
-        Image(nsImage: AeraIcon.fullColorNSImage(size: size))
+        Image(nsImage: AeraIcon.fullColorNSImage(size: size, padded: false))
             .resizable()
             .interpolation(.high)
             .frame(width: size, height: size)
