@@ -396,9 +396,9 @@ struct PopoverView: View {
         case .idle:
             return .green
         case .armed:
-            return Color(red: 0.486, green: 0.361, blue: 1.0) // Ploma #7C5CFF
+            return Color(red: 0.486, green: 0.361, blue: 1.0) // violet #7C5CFF
         case .dragging:
-            return Color(red: 0.706, green: 0.282, blue: 0.980) // Ploma #B448FA
+            return Color(red: 0.706, green: 0.282, blue: 0.980) // violet #B448FA
         }
     }
 

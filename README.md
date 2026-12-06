@@ -45,3 +45,9 @@ open build/Aera.app
 ## License
 
 [MIT](LICENSE)
+
+---
+
+<p align="center">
+  Developed by <a href="https://github.com/ConradZn">ConradZn</a>
+</p>

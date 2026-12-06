@@ -2,11 +2,11 @@ import AppKit
 import SwiftUI
 import CoreGraphics
 
-/// Renders the Ploma-family geometric "A" + 4-point violet sparkle logo for Aera:
-/// - Menu bar: crisp geometric "A", with the Ploma violet 4-point star lighting up whenever a finger touches the trackpad
+/// Renders the custom geometric "A" + 4-point violet sparkle logo for Aera:
+/// - Menu bar: crisp geometric "A", with the violet violet 4-point star lighting up whenever a finger touches the trackpad
 /// - Panel & App icon: deep obsidian (#07090D) + violet radial glow (#B448FA / #7C5CFF) + pure white (#F8F8FA) "A" + violet sparkle star
 enum AeraIcon {
-    // Shared 64x64 design grid (matching Ploma Studio's exact proportions & colors)
+    // Shared 64x64 design grid (matching custom exact proportions & colors)
     private static func mapPoint(_ x: CGFloat, _ y: CGFloat, in rect: CGRect) -> CGPoint {
         let sx = rect.width / 64.0
         let sy = rect.height / 64.0
@@ -14,7 +14,7 @@ enum AeraIcon {
         return CGPoint(x: rect.minX + x * sx, y: rect.minY + (64.0 - y) * sy)
     }
 
-    /// Geometric Bauhaus "A" path matching Ploma Studio's 5.2-unit stroke weight & visual footprint.
+    /// Geometric Bauhaus "A" path matching custom 5.2-unit stroke weight & visual footprint.
     static func makeAPath(in rect: CGRect) -> CGPath {
         let p = CGMutablePath()
         func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
@@ -39,7 +39,7 @@ enum AeraIcon {
         return p
     }
 
-    /// Exact Ploma Studio 4-point sparkle star path centered at (48, 18.5) in 64x64 grid.
+    /// Exact violet Studio 4-point sparkle star path centered at (48, 18.5) in 64x64 grid.
     static func makeStarPath(in rect: CGRect) -> CGPath {
         let p = CGMutablePath()
         func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
@@ -54,7 +54,7 @@ enum AeraIcon {
         return p
     }
 
-    /// Draws the Ploma Studio 4-point star filled with the signature #8B6EFF -> #B448FA -> #DC9BFF gradient.
+    /// Draws the violet Studio 4-point star filled with the signature #8B6EFF -> #B448FA -> #DC9BFF gradient.
     private static func drawVioletStar(in ctx: CGContext, rect: CGRect, cs: CGColorSpace) {
         let starPath = makeStarPath(in: rect)
         ctx.saveGState()
@@ -76,7 +76,7 @@ enum AeraIcon {
         ctx.restoreGState()
     }
 
-    /// Menu bar icon: crisp geometric "A" (adapts to light/dark menu bar), plus the Ploma violet
+    /// Menu bar icon: crisp geometric "A" (adapts to light/dark menu bar), plus the violet violet
     /// 4-point sparkle star lighting up whenever a finger touches the trackpad!
     static func menuBarImage(isTouching: Bool, isDragging: Bool, isWarning: Bool) -> NSImage {
         let size = NSSize(width: 20, height: 18)
@@ -117,7 +117,7 @@ enum AeraIcon {
         return img
     }
 
-    /// Full-color Ploma-style Aera squircle icon (#07090D + violet radial glow + #F8F8FA "A" + violet star).
+    /// Full-color custom Aera squircle icon (#07090D + violet radial glow + #F8F8FA "A" + violet star).
     static func fullColorNSImage(size: CGFloat) -> NSImage {
         let nsSize = NSSize(width: size, height: size)
         return NSImage(size: nsSize, flipped: false) { rect in
@@ -138,7 +138,7 @@ enum AeraIcon {
             ctx.setFillColor(CGColor(colorSpace: cs, components: [0.0275, 0.0353, 0.0510, 1.0])!)
             ctx.fill(tileRect)
 
-            // Ploma radial violet ambient glow behind the star (cx=72%, cy=22% from top, r=72%)
+            // violet radial violet ambient glow behind the star (cx=72%, cy=22% from top, r=72%)
             let glowCenter = CGPoint(
                 x: tileRect.minX + tileRect.width * 0.72,
                 y: tileRect.minY + tileRect.height * 0.78
@@ -164,7 +164,7 @@ enum AeraIcon {
             ctx.setFillColor(CGColor(colorSpace: cs, components: [0.973, 0.973, 0.980, 1.0])!)
             ctx.fillPath(using: .evenOdd)
 
-            // Ploma violet 4-point sparkle star
+            // violet violet 4-point sparkle star
             drawVioletStar(in: ctx, rect: tileRect, cs: cs)
 
             // Subtle white rim border (rgba(255,255,255,0.14))
@@ -179,7 +179,7 @@ enum AeraIcon {
     }
 }
 
-/// SwiftUI wrapper displaying the crisp full-color Ploma-style Aera app icon.
+/// SwiftUI wrapper displaying the crisp full-color custom Aera app icon.
 struct AeraIconView: View {
     let size: CGFloat
 
