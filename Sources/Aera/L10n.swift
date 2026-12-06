@@ -323,4 +323,70 @@ struct L10n {
         case .it: return "Esci"
         }
     }
+
+    var checkForUpdates: String {
+        switch lang {
+        case .en: return "Check for Updates"
+        case .cs: return "Zkontrolovat aktualizace"
+        case .sk: return "Skontrolovať aktualizácie"
+        case .de: return "Nach Updates suchen"
+        case .es: return "Buscar actualizaciones"
+        case .it: return "Controlla aggiornamenti"
+        }
+    }
+
+    var checkingUpdates: String {
+        switch lang {
+        case .en: return "Checking..."
+        case .cs: return "Kontroluji..."
+        case .sk: return "Kontrolujem..."
+        case .de: return "Suche..."
+        case .es: return "Buscando..."
+        case .it: return "Controllo..."
+        }
+    }
+
+    func upToDateText(_ version: String) -> String {
+        switch lang {
+        case .en: return "Up to date (v\(version))"
+        case .cs: return "Aktuální verze (v\(version))"
+        case .sk: return "Aktuálna verzia (v\(version))"
+        case .de: return "Aktuell (v\(version))"
+        case .es: return "Actualizado (v\(version))"
+        case .it: return "Aggiornato (v\(version))"
+        }
+    }
+
+    func updateAvailableText(_ version: String) -> String {
+        switch lang {
+        case .en: return "Update available: v\(version)"
+        case .cs: return "Nová verze: v\(version)"
+        case .sk: return "Nová verzia: v\(version)"
+        case .de: return "Update verfügbar: v\(version)"
+        case .es: return "Nueva versión: v\(version)"
+        case .it: return "Aggiornamento: v\(version)"
+        }
+    }
+
+    var downloadUpdateBtn: String {
+        switch lang {
+        case .en: return "Download"
+        case .cs: return "Stáhnout"
+        case .sk: return "Stiahnuť"
+        case .de: return "Laden"
+        case .es: return "Descargar"
+        case .it: return "Scarica"
+        }
+    }
+
+    var updateCheckFailed: String {
+        switch lang {
+        case .en: return "Update check failed"
+        case .cs: return "Kontrola se nezdařila"
+        case .sk: return "Kontrola zlyhala"
+        case .de: return "Prüfung fehlgeschlagen"
+        case .es: return "Error al comprobar"
+        case .it: return "Controllo non riuscito"
+        }
+    }
 }

@@ -117,6 +117,11 @@ final class SettingsStore: ObservableObject {
     @Published var isAccessibilityGranted: Bool = false
     @Published var isMacOSBuiltInDraggingEnabled: Bool = false
     @Published var isMacOSTapToClickEnabled: Bool = true
+    @Published var updateState: AeraUpdateState = .idle
+
+    var currentAppVersion: String {
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.6.1"
+    }
     @Published var connectedTrackpadCount: Int = 0
     @Published var liveStatus: DragEngineStatus = .idle
     @Published var liveTouchCount: Int = 0
@@ -240,4 +245,61 @@ final class SettingsStore: ObservableObject {
         let btClicking = (bt?.object(forKey: "Clicking") as? Int) ?? 1
         isMacOSTapToClickEnabled = (builtInClicking != 0) || (btClicking != 0)
     }
+
+    func checkForUpdates() {
+        guard case .checking = updateState else {
+            updateState = .checking
+            guard let url = URL(string: "https://api.github.com/repos/ConradZn/Aera/releases/latest") else {
+                updateState = .failed
+                return
+            }
+            var req = URLRequest(url: url)
+            req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+            req.setValue("Aera/\(currentAppVersion)", forHTTPHeaderField: "User-Agent")
+            req.timeoutInterval = 12
+
+            URLSession.shared.dataTask(with: req) { [weak self] data, resp, err in
+                guard let self = self else { return }
+                let httpOK = (resp as? HTTPURLResponse).map { (200...299).contains($0.statusCode) } ?? false
+                guard err == nil, httpOK, let data = data,
+                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let rawTag = json["tag_name"] as? String else {
+                    DispatchQueue.main.async { self.updateState = .failed }
+                    return
+                }
+                let latest = rawTag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+                let htmlURLStr = (json["html_url"] as? String) ?? "https://github.com/ConradZn/Aera/releases/latest"
+                let releaseURL = URL(string: htmlURLStr) ?? URL(string: "https://github.com/ConradZn/Aera/releases/latest")!
+                let newer = Self.isVersion(latest, newerThan: self.currentAppVersion)
+                DispatchQueue.main.async {
+                    if newer {
+                        self.updateState = .available(version: latest, url: releaseURL)
+                    } else {
+                        self.updateState = .upToDate(version: latest)
+                    }
+                }
+            }.resume()
+            return
+        }
+    }
+
+    private static func isVersion(_ a: String, newerThan b: String) -> Bool {
+        let pa = a.split(separator: ".").map { Int($0.filter(\.isNumber)) ?? 0 }
+        let pb = b.split(separator: ".").map { Int($0.filter(\.isNumber)) ?? 0 }
+        let n = max(pa.count, pb.count)
+        for i in 0..<n {
+            let va = i < pa.count ? pa[i] : 0
+            let vb = i < pb.count ? pb[i] : 0
+            if va != vb { return va > vb }
+        }
+        return false
+    }
+}
+
+enum AeraUpdateState: Equatable {
+    case idle
+    case checking
+    case upToDate(version: String)
+    case available(version: String, url: URL)
+    case failed
 }
