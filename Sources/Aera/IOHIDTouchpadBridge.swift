@@ -15,6 +15,8 @@ final class IOHIDTouchpadBridge {
         var tipSwitch: Bool = false
         var x: Float = 0.5
         var y: Float = 0.5
+        var hasX: Bool = false
+        var hasY: Bool = false
     }
 
     private var manager: IOHIDManager?
@@ -59,9 +61,15 @@ final class IOHIDTouchpadBridge {
 
     func stop() {
         guard let mgr = manager else { return }
+        manager = nil
+
+        // Unregister all callbacks BEFORE unscheduling/closing so IOHIDManagerClose
+        // can never invoke a callback with a dangling context pointer.
+        IOHIDManagerRegisterDeviceMatchingCallback(mgr, nil, nil)
+        IOHIDManagerRegisterDeviceRemovalCallback(mgr, nil, nil)
+        IOHIDManagerRegisterInputValueCallback(mgr, nil, nil)
         IOHIDManagerUnscheduleFromRunLoop(mgr, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         IOHIDManagerClose(mgr, IOOptionBits(kIOHIDOptionsTypeNone))
-        manager = nil
 
         lock.lock()
         activeDevices.removeAll()
@@ -164,11 +172,13 @@ final class IOHIDTouchpadBridge {
             case UInt32(kHIDUsage_GD_X):
                 var c = contactsByKey[currentContactID] ?? MutableContact(identifier: currentContactID)
                 c.x = normalized
+                c.hasX = true
                 contactsByKey[currentContactID] = c
                 shouldEmitFrame = true
             case UInt32(kHIDUsage_GD_Y):
                 var c = contactsByKey[currentContactID] ?? MutableContact(identifier: currentContactID)
                 c.y = 1.0 - normalized
+                c.hasY = true
                 contactsByKey[currentContactID] = c
                 shouldEmitFrame = true
             default:
@@ -179,15 +189,21 @@ final class IOHIDTouchpadBridge {
         var snapshot: [TouchContact] = []
         if shouldEmitFrame {
             contactsByKey = contactsByKey.filter { $0.value.tipSwitch }
-            snapshot = contactsByKey.values.map { c in
-                TouchContact(
-                    identifier: c.identifier + 1000,
-                    state: 4, // MTTouchStateTouching = 4
-                    x: c.x,
-                    y: c.y,
-                    size: 1.0,
-                    majorAxis: 8.0
-                )
+            // Wait until active contacts have real X/Y coordinates instead of emitting placeholder (0.5, 0.5)
+            let incomplete = contactsByKey.values.contains { !$0.hasX || !$0.hasY }
+            if incomplete {
+                shouldEmitFrame = false
+            } else {
+                snapshot = contactsByKey.values.map { c in
+                    TouchContact(
+                        identifier: c.identifier + 1000,
+                        state: 4, // MTTouchStateTouching = 4
+                        x: c.x,
+                        y: c.y,
+                        size: 1.0,
+                        majorAxis: 8.0
+                    )
+                }
             }
         }
         lock.unlock()

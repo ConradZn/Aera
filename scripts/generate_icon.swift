@@ -10,60 +10,59 @@ let docsDir = rootDir.appendingPathComponent("docs")
 try FileManager.default.createDirectory(at: iconsetDir, withIntermediateDirectories: true)
 try FileManager.default.createDirectory(at: docsDir, withIntermediateDirectories: true)
 
-/// Builds a mathematically symmetric, custom sculpted geometric-kinetic "A" glyph for Aera
-/// in SVG-style y-down 1024x1024 coordinates, then flips to CoreGraphics y-up.
-func makeCustomAPath(canvasSize: CGFloat) -> CGPath {
-    let scale = canvasSize / 1024.0
+func mapPoint(_ x: CGFloat, _ y: CGFloat, in rect: CGRect) -> CGPoint {
+    let sx = rect.width / 64.0
+    let sy = rect.height / 64.0
+    return CGPoint(x: rect.minX + x * sx, y: rect.minY + (64.0 - y) * sy)
+}
+
+func makeAPath(in rect: CGRect) -> CGPath {
     let p = CGMutablePath()
+    func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
 
-    // Helper: y-down 1024 coordinate -> CG y-up scaled coordinate, with subtle -4.5 deg kinetic slant
-    func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-        let cx: CGFloat = 512.0
-        let cy: CGFloat = 512.0
-        let dx = x - cx
-        let dy = y - cy
-        let slant: CGFloat = -0.0787 // tan(4.5 deg)
-        let sx = cx + dx - dy * slant
-        let sy = cy + dy
-        return CGPoint(x: sx * scale, y: (1024.0 - sy) * scale)
-    }
-
-    // Outer silhouette (clockwise in y-down)
-    p.move(to: pt(464, 266))
-    p.addCurve(to: pt(560, 266), control1: pt(478, 238), control2: pt(546, 238))
-    p.addLine(to: pt(774, 756))
-    p.addQuadCurve(to: pt(760, 774), control: pt(780, 774))
-    p.addLine(to: pt(682, 774))
-    p.addQuadCurve(to: pt(666, 760), control: pt(670, 774))
-    p.addLine(to: pt(624, 668))
-    // Subtle aerodynamic upward arch on crossbar underside
-    p.addCurve(to: pt(400, 668), control1: pt(568, 648), control2: pt(456, 648))
-    p.addLine(to: pt(358, 760))
-    p.addQuadCurve(to: pt(342, 774), control: pt(354, 774))
-    p.addLine(to: pt(264, 774))
-    p.addQuadCurve(to: pt(250, 756), control: pt(244, 774))
+    p.move(to: pt(24.2, 21.0))
+    p.addLine(to: pt(29.8, 21.0))
+    p.addLine(to: pt(41.2, 52.0))
+    p.addLine(to: pt(35.5, 52.0))
+    p.addLine(to: pt(32.6, 44.0))
+    p.addLine(to: pt(21.4, 44.0))
+    p.addLine(to: pt(18.5, 52.0))
+    p.addLine(to: pt(12.8, 52.0))
     p.closeSubpath()
 
-    // Inner triangular counter (counter-clockwise in y-down -> crisp cutout in both nonzero & even-odd)
-    p.move(to: pt(512, 404))
-    p.addLine(to: pt(435, 586))
-    p.addQuadCurve(to: pt(589, 586), control: pt(512, 574))
+    p.move(to: pt(27.0, 27.6))
+    p.addLine(to: pt(23.0, 39.2))
+    p.addLine(to: pt(31.0, 39.2))
     p.closeSubpath()
 
     return p
 }
 
-/// Renders the full macOS app icon at the specified pixel size.
+func makeStarPath(in rect: CGRect) -> CGPath {
+    let p = CGMutablePath()
+    func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
+
+    p.move(to: pt(48.0, 11.0))
+    p.addCurve(to: pt(55.5, 18.5), control1: pt(48.0, 16.5), control2: pt(50.0, 18.5))
+    p.addCurve(to: pt(48.0, 26.0), control1: pt(50.0, 18.5), control2: pt(48.0, 20.5))
+    p.addCurve(to: pt(40.5, 18.5), control1: pt(48.0, 20.5), control2: pt(46.0, 18.5))
+    p.addCurve(to: pt(48.0, 11.0), control1: pt(46.0, 18.5), control2: pt(48.0, 16.5))
+    p.closeSubpath()
+
+    return p
+}
+
+/// Renders the Ploma-family macOS app icon (obsidian #07090D + violet radial glow + #F8F8FA "A" + violet sparkle star).
 func renderIcon(pixelSize: Int) -> Data {
     let size = CGFloat(pixelSize)
-    let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
+    let cs = CGColorSpace(name: CGColorSpace.sRGB)!
     let ctx = CGContext(
         data: nil,
         width: pixelSize,
         height: pixelSize,
         bitsPerComponent: 8,
         bytesPerRow: 0,
-        space: colorSpace,
+        space: cs,
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
     )!
 
@@ -82,100 +81,80 @@ func renderIcon(pixelSize: Int) -> Data {
     ctx.setShadow(
         offset: CGSize(width: 0, height: -size * 0.018),
         blur: size * 0.036,
-        color: CGColor(colorSpace: colorSpace, components: [0, 0, 0, 0.42])!
+        color: CGColor(colorSpace: cs, components: [0, 0, 0, 0.48])!
     )
     ctx.addPath(squirclePath)
-    ctx.setFillColor(CGColor(colorSpace: colorSpace, components: [0.11, 0.11, 0.125, 1.0])!)
+    ctx.setFillColor(CGColor(colorSpace: cs, components: [0.0275, 0.0353, 0.0510, 1.0])!)
     ctx.fillPath()
     ctx.restoreGState()
 
-    // Clip to squircle for dark charcoal background + ambient glow
+    // Clip to squircle for obsidian base + violet ambient glow + white A + violet star
     ctx.saveGState()
     ctx.addPath(squirclePath)
     ctx.clip()
 
-    // Dark charcoal vertical gradient (#29292f -> #18181c)
-    let bgColors = [
-        CGColor(colorSpace: colorSpace, components: [0.165, 0.165, 0.185, 1.0])!,
-        CGColor(colorSpace: colorSpace, components: [0.120, 0.120, 0.135, 1.0])!,
-        CGColor(colorSpace: colorSpace, components: [0.092, 0.092, 0.105, 1.0])!
-    ] as CFArray
-    let bgGrad = CGGradient(colorsSpace: colorSpace, colors: bgColors, locations: [0.0, 0.55, 1.0])!
-    ctx.drawLinearGradient(
-        bgGrad,
-        start: CGPoint(x: size * 0.5, y: rect.maxY),
-        end: CGPoint(x: size * 0.5, y: rect.minY),
-        options: []
-    )
+    // Solid obsidian base (#07090D)
+    ctx.setFillColor(CGColor(colorSpace: cs, components: [0.0275, 0.0353, 0.0510, 1.0])!)
+    ctx.fill(rect)
 
-    // Very soft radial ambient glow behind the "A"
+    // Ploma radial violet ambient glow (cx=72%, cy=22% from top, r=72%)
+    let glowCenter = CGPoint(
+        x: rect.minX + rect.width * 0.72,
+        y: rect.minY + rect.height * 0.78
+    )
     let glowColors = [
-        CGColor(colorSpace: colorSpace, components: [1.0, 0.24, 0.48, 0.13])!,
-        CGColor(colorSpace: colorSpace, components: [0.38, 0.30, 0.92, 0.06])!,
-        CGColor(colorSpace: colorSpace, components: [0.0, 0.0, 0.0, 0.0])!
+        CGColor(colorSpace: cs, components: [0.706, 0.282, 0.980, 0.34])!, // #B448FA @ 34%
+        CGColor(colorSpace: cs, components: [0.486, 0.361, 1.000, 0.16])!, // #7C5CFF @ 16%
+        CGColor(colorSpace: cs, components: [0.0275, 0.0353, 0.0510, 0.0])!
     ] as CFArray
-    let glowGrad = CGGradient(colorsSpace: colorSpace, colors: glowColors, locations: [0.0, 0.45, 1.0])!
+    let glowGrad = CGGradient(colorsSpace: cs, colors: glowColors, locations: [0.0, 0.50, 1.0])!
     ctx.drawRadialGradient(
         glowGrad,
-        startCenter: CGPoint(x: size * 0.50, y: size * 0.50),
+        startCenter: glowCenter,
         startRadius: 0,
-        endCenter: CGPoint(x: size * 0.50, y: size * 0.50),
-        endRadius: rect.width * 0.48,
-        options: []
+        endCenter: glowCenter,
+        endRadius: rect.width * 0.72,
+        options: [.drawsAfterEndLocation]
     )
 
-    // Subtle glass top highlight rim inside squircle
-    let borderRect = rect.insetBy(dx: size * 0.005, dy: size * 0.005)
+    // Subtle glass rim inside squircle (rgba(255,255,255,0.14))
+    let strokeW = max(1.0, rect.width * (1.5 / 64.0))
+    let borderRect = rect.insetBy(dx: strokeW * 0.5, dy: strokeW * 0.5)
     let borderPath = CGPath(
         roundedRect: borderRect,
-        cornerWidth: cornerRadius - size * 0.005,
-        cornerHeight: cornerRadius - size * 0.005,
+        cornerWidth: max(1.0, cornerRadius - strokeW * 0.5),
+        cornerHeight: max(1.0, cornerRadius - strokeW * 0.5),
         transform: nil
     )
     ctx.addPath(borderPath)
-    ctx.setStrokeColor(CGColor(colorSpace: colorSpace, components: [1.0, 1.0, 1.0, 0.11])!)
-    ctx.setLineWidth(max(1.0, size * 0.010))
+    ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.14])!)
+    ctx.setLineWidth(strokeW)
     ctx.strokePath()
 
-    // Draw custom "A" with subtle shadow
-    let aPath = makeCustomAPath(canvasSize: size)
-
-    ctx.saveGState()
-    ctx.setShadow(
-        offset: CGSize(width: 0, height: -size * 0.015),
-        blur: size * 0.045,
-        color: CGColor(colorSpace: colorSpace, components: [0.0, 0.0, 0.0, 0.55])!
-    )
+    // Crisp off-white geometric "A" (#F8F8FA)
+    let aPath = makeAPath(in: rect)
     ctx.addPath(aPath)
-    ctx.setFillColor(CGColor(colorSpace: colorSpace, components: [0.1, 0.1, 0.1, 1.0])!)
+    ctx.setFillColor(CGColor(colorSpace: cs, components: [0.973, 0.973, 0.980, 1.0])!)
     ctx.fillPath(using: .evenOdd)
-    ctx.restoreGState()
 
-    // Fill custom "A" with Aera signature gradient (#ff881a -> #ff3377 -> #634cf0)
+    // Ploma 4-point violet sparkle star (#8B6EFF -> #B448FA -> #DC9BFF)
+    let starPath = makeStarPath(in: rect)
     ctx.saveGState()
-    ctx.addPath(aPath)
-    ctx.clip(using: .evenOdd)
+    ctx.addPath(starPath)
+    ctx.clip()
 
-    let textColors = [
-        CGColor(colorSpace: colorSpace, components: [1.000, 0.533, 0.102, 1.0])!, // #ff881a
-        CGColor(colorSpace: colorSpace, components: [1.000, 0.200, 0.467, 1.0])!, // #ff3377
-        CGColor(colorSpace: colorSpace, components: [0.388, 0.298, 0.941, 1.0])!  // #634cf0
+    let starColors = [
+        CGColor(colorSpace: cs, components: [0.545, 0.431, 1.000, 1.0])!,
+        CGColor(colorSpace: cs, components: [0.706, 0.282, 0.980, 1.0])!,
+        CGColor(colorSpace: cs, components: [0.863, 0.608, 1.000, 1.0])!
     ] as CFArray
-    let textGrad = CGGradient(colorsSpace: colorSpace, colors: textColors, locations: [0.0, 0.50, 1.0])!
+    let starGrad = CGGradient(colorsSpace: cs, colors: starColors, locations: [0.0, 0.52, 1.0])!
     ctx.drawLinearGradient(
-        textGrad,
-        start: CGPoint(x: size * 0.26, y: size * 0.76),
-        end: CGPoint(x: size * 0.76, y: size * 0.24),
+        starGrad,
+        start: mapPoint(40.5, 11.0, in: rect),
+        end: mapPoint(55.5, 26.0, in: rect),
         options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
     )
-    ctx.restoreGState()
-
-    // Tiny specular edge sheen on the A for extra polish
-    ctx.saveGState()
-    ctx.addPath(aPath)
-    ctx.setStrokeColor(CGColor(colorSpace: colorSpace, components: [1.0, 1.0, 1.0, 0.14])!)
-    ctx.setLineWidth(max(0.5, size * 0.004))
-    ctx.strokePath()
     ctx.restoreGState()
 
     ctx.restoreGState()
@@ -210,36 +189,28 @@ for (name, px) in sizes {
     }
 }
 
-// Export exact matching SVG for website navbar & favicon
+// Export exact matching Ploma-style SVG for website navbar & favicon
 let svgContent = """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="bg" x1="50%" y1="0%" x2="50%" y2="100%">
-      <stop offset="0%" stop-color="#2a2a2f"/>
-      <stop offset="55%" stop-color="#1f1f23"/>
-      <stop offset="100%" stop-color="#17171b"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="50%" r="48%">
-      <stop offset="0%" stop-color="#ff3d7a" stop-opacity="0.16"/>
-      <stop offset="48%" stop-color="#614ce8" stop-opacity="0.07"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    <radialGradient id="g" cx="72%" cy="22%" r="72%">
+      <stop offset="0%" stop-color="#B448FA" stop-opacity="0.34" />
+      <stop offset="50%" stop-color="#7C5CFF" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#07090D" stop-opacity="0" />
     </radialGradient>
-    <linearGradient id="aeraGrad" x1="18%" y1="18%" x2="82%" y2="82%">
-      <stop offset="0%" stop-color="#ff881a"/>
-      <stop offset="50%" stop-color="#ff3377"/>
-      <stop offset="100%" stop-color="#634cf0"/>
+    <linearGradient id="starGrad" x1="40.5" y1="11" x2="55.5" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B6EFF" />
+      <stop offset="52%" stop-color="#B448FA" />
+      <stop offset="100%" stop-color="#DC9BFF" />
     </linearGradient>
-    <filter id="aShadow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#000000" flood-opacity="0.45"/>
-    </filter>
   </defs>
-  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)" stroke="rgba(255,255,255,0.12)" stroke-width="10"/>
-  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#glow)"/>
-  <g transform="translate(512 512) skewX(-4.5) translate(-512 -512)" filter="url(#aShadow)">
-    <path fill-rule="evenodd" d="M 464 266 C 478 238 546 238 560 266 L 774 756 Q 780 774 760 774 L 682 774 Q 670 774 666 760 L 624 668 C 568 648 456 648 400 668 L 358 760 Q 354 774 342 774 L 264 774 Q 244 774 250 756 Z M 512 404 L 435 586 Q 512 574 589 586 Z" fill="url(#aeraGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="4"/>
-  </g>
+  <rect width="64" height="64" rx="16" fill="#07090D" />
+  <rect width="64" height="64" rx="16" fill="url(#g)" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" />
+  <path fill-rule="evenodd" d="M 24.2 21 L 29.8 21 L 41.2 52 L 35.5 52 L 32.6 44 L 21.4 44 L 18.5 52 L 12.8 52 Z M 27 27.6 L 23 39.2 L 31 39.2 Z" fill="#F8F8FA" />
+  <path d="M 48 11 C 48 16.5, 50 18.5, 55.5 18.5 C 50 18.5, 48 20.5, 48 26 C 48 20.5, 46 18.5, 40.5 18.5 C 46 18.5, 48 16.5, 48 11 Z" fill="url(#starGrad)" />
 </svg>
 """
 try svgContent.write(to: docsDir.appendingPathComponent("favicon.svg"), atomically: true, encoding: .utf8)
 
-print("Generated Aera iconset, icon-1024.png, apple-touch-icon.png, and favicon.svg!")
+print("Generated Ploma-style Aera iconset, icon-1024.png, apple-touch-icon.png, and favicon.svg!")

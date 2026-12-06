@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var permissionPollTimer: Timer?
     private var globalClickMonitor: Any?
     private var localKeyMonitor: Any?
+    private var lastIconState: (touching: Bool, dragging: Bool, warning: Bool, disabled: Bool)?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -40,8 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         engine.onTouchTelemetry = { [weak self] count, source in
-            self?.settings.liveTouchCount = count
-            self?.settings.activeTouchSource = source
+            guard let self = self else { return }
+            self.settings.liveTouchCount = count
+            self.settings.activeTouchSource = source
+            self.updateStatusIcon()
         }
 
         engine.onEventTapStateChanged = { [weak self] active in
@@ -81,8 +84,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.openTrackpadAccessibilitySettings()
             },
             onReattachDevices: { [weak self] in
-                self?.engine.stop()
-                _ = self?.engine.start()
+                guard let self = self else { return }
+                self.settings.refreshSystemTrackpadPreferences()
+                self.settings.isAccessibilityGranted = AXIsProcessTrusted()
+                _ = self.engine.reloadTrackpads()
             },
             onHeightChanged: { [weak self] in
                 DispatchQueue.main.async {
@@ -151,10 +156,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateStatusIcon() {
         guard let button = statusItem?.button else { return }
+        let isTouching = settings.liveTouchCount > 0 && settings.liveStatus != .disabled
         let isDragging = (settings.liveStatus == .dragging)
         let isWarning = (settings.liveStatus == .waitingForPermission)
-        button.image = AeraIcon.menuBarImage(isDragging: isDragging, isWarning: isWarning)
-        button.appearsDisabled = (settings.liveStatus == .disabled)
+        let isDisabled = (settings.liveStatus == .disabled)
+        let nextState = (isTouching, isDragging, isWarning, isDisabled)
+
+        if let prev = lastIconState, prev == nextState {
+            return
+        }
+        lastIconState = nextState
+
+        button.image = AeraIcon.menuBarImage(
+            isTouching: isTouching,
+            isDragging: isDragging,
+            isWarning: isWarning
+        )
+        button.appearsDisabled = isDisabled
     }
 
     @objc private func togglePanel(_ sender: AnyObject?) {
