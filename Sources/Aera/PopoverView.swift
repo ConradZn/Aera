@@ -278,6 +278,63 @@ struct PopoverView: View {
                 }
             }
 
+            // Check for Updates row (all 6 languages)
+            HStack(spacing: 8) {
+                Button {
+                    settings.checkForUpdates()
+                } label: {
+                    HStack(spacing: 5) {
+                        if case .checking = settings.updateState {
+                            ProgressView()
+                                .controlSize(.mini)
+                                .scaleEffect(0.75)
+                        } else {
+                            Image(systemName: "arrow.down.circle")
+                                .font(.system(size: 11, weight: .medium))
+                        }
+                        Text(t.checkForUpdates)
+                            .font(.system(size: 11, weight: .medium))
+                            .lineLimit(1)
+                    }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(settings.updateState == .checking)
+
+                Spacer(minLength: 4)
+
+                switch settings.updateState {
+                case .idle:
+                    Text("v\(settings.currentAppVersion)")
+                        .font(.system(size: 10.5, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                case .checking:
+                    Text(t.checkingUpdates)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                case .upToDate(let v):
+                    Label(t.upToDateText(v), systemImage: "checkmark.circle.fill")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(.green)
+                        .lineLimit(1)
+                case .available(let v, let url):
+                    Button {
+                        NSWorkspace.shared.open(url)
+                    } label: {
+                        Text("\(t.updateAvailableText(v)) · \(t.downloadUpdateBtn)")
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .lineLimit(1)
+                    }
+                    .buttonStyle(.link)
+                case .failed:
+                    Text(t.updateCheckFailed)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.orange)
+                        .lineLimit(1)
+                }
+            }
+
             // Footer row: Launch at Login + Language menu + Reload + Quit
             HStack(spacing: 6) {
                 Toggle(t.launchAtLogin, isOn: Binding(
@@ -331,6 +388,7 @@ struct PopoverView: View {
         .onChange(of: settings.isAccessibilityGranted) { _ in onHeightChanged() }
         .onChange(of: settings.isMacOSBuiltInDraggingEnabled) { _ in onHeightChanged() }
         .onChange(of: settings.pointerCurveMode) { _ in onHeightChanged() }
+        .onChange(of: settings.updateState) { _ in onHeightChanged() }
     }
 
     @ViewBuilder

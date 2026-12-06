@@ -28,6 +28,13 @@ struct TouchContact {
 /// Bridges Apple's private MultitouchSupport.framework dynamically via dlopen.
 /// Monitors all connected built-in and external Magic Trackpads and automatically
 /// reattaches on sleep/wake and periodic device topology changes.
+///
+/// IMPORTANT: All MTDeviceCreateList / MTDeviceStart / MTDeviceStop calls MUST run on
+/// the main thread (`CFRunLoopGetMain()`), because Apple's MultitouchSupport registers
+/// an internal hotplug CFRunLoopSource on the calling thread's current CFRunLoop.
+/// Calling MTDeviceStart on an ephemeral GCD worker thread leaves a dangling
+/// CFRunLoopSource that crashes inside `MTDeviceStop -> CFRunLoopSourceInvalidate`
+/// on sleep/wake or manual refresh.
 final class MultitouchBridge {
     typealias FrameHandler = (_ contacts: [TouchContact], _ timestamp: Double) -> Void
 
@@ -46,12 +53,12 @@ final class MultitouchBridge {
     private var fnStop: MTDeviceStopFn?
     private var fnGetDeviceID: MTDeviceGetIDFn?
 
+    // Main-thread owned device state
     private var attachedDevices: [MTDeviceRef] = []
     private var attachedDeviceIDs: Set<UInt64> = []
-    private let stateLock = NSLock()
-    private let lifecycleQueue = DispatchQueue(label: "io.github.conradzn.aera.mt.lifecycle", qos: .userInitiated)
     private var wakeObserver: NSObjectProtocol?
-    private var refreshTimer: DispatchSourceTimer?
+    private var refreshTimer: Timer?
+    private var isStopped = false
 
     private let onFrame: FrameHandler
     private let onDeviceCountChanged: (Int) -> Void
@@ -96,49 +103,49 @@ final class MultitouchBridge {
         isFrameworkLoaded = true
     }
 
+    private func runOnMain(_ block: @escaping () -> Void) {
+        if Thread.isMainThread {
+            block()
+        } else {
+            DispatchQueue.main.async(execute: block)
+        }
+    }
+
     func start() {
         guard isFrameworkLoaded else { return }
+        isStopped = false
 
         os_unfair_lock_lock(&MultitouchBridgeCallbackRouter.lock)
         MultitouchBridgeCallbackRouter.current = self
         os_unfair_lock_unlock(&MultitouchBridgeCallbackRouter.lock)
 
-        lifecycleQueue.async { [weak self] in
-            self?.attachAllDevicesOnQueue()
-        }
+        runOnMain { [weak self] in
+            guard let self = self, !self.isStopped else { return }
+            self.attachAllDevicesOnMain()
 
-        // Reattach cleanly after macOS wake from sleep
-        if wakeObserver == nil {
-            wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
-                forName: NSWorkspace.didWakeNotification,
-                object: nil,
-                queue: .main
-            ) { [weak self] _ in
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    self?.reattachDevices()
+            // Reattach cleanly after macOS wake from sleep
+            if self.wakeObserver == nil {
+                self.wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+                    forName: NSWorkspace.didWakeNotification,
+                    object: nil,
+                    queue: .main
+                ) { [weak self] _ in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                        self?.reattachDevices()
+                    }
                 }
             }
-        }
 
-        // Periodically detect external Magic Trackpad connect/disconnect
-        refreshTimer?.cancel()
-        let timer = DispatchSource.makeTimerSource(queue: lifecycleQueue)
-        timer.schedule(deadline: .now() + 4.0, repeating: 4.0)
-        timer.setEventHandler { [weak self] in
-            self?.syncDevicesIfChangedOnQueue()
+            // Periodically detect external Magic Trackpad connect/disconnect on main runloop
+            self.refreshTimer?.invalidate()
+            self.refreshTimer = Timer.scheduledTimer(withTimeInterval: 4.0, repeats: true) { [weak self] _ in
+                self?.syncDevicesIfChangedOnMain()
+            }
         }
-        timer.resume()
-        refreshTimer = timer
     }
 
     func stop() {
-        refreshTimer?.cancel()
-        refreshTimer = nil
-
-        if let obs = wakeObserver {
-            NSWorkspace.shared.notificationCenter.removeObserver(obs)
-            wakeObserver = nil
-        }
+        isStopped = true
 
         os_unfair_lock_lock(&MultitouchBridgeCallbackRouter.lock)
         if MultitouchBridgeCallbackRouter.current === self {
@@ -146,25 +153,43 @@ final class MultitouchBridge {
         }
         os_unfair_lock_unlock(&MultitouchBridgeCallbackRouter.lock)
 
-        lifecycleQueue.sync {
-            detachAllDevicesOnQueue(deferRelease: false)
+        let cleanup = {
+            self.refreshTimer?.invalidate()
+            self.refreshTimer = nil
+
+            if let obs = self.wakeObserver {
+                NSWorkspace.shared.notificationCenter.removeObserver(obs)
+                self.wakeObserver = nil
+            }
+
+            self.detachAllDevicesOnMain(deferRelease: false)
+        }
+
+        if Thread.isMainThread {
+            cleanup()
+        } else {
+            DispatchQueue.main.sync(execute: cleanup)
         }
     }
 
     func reattachDevices() {
         guard isFrameworkLoaded else { return }
+
         os_unfair_lock_lock(&MultitouchBridgeCallbackRouter.lock)
         MultitouchBridgeCallbackRouter.current = self
         os_unfair_lock_unlock(&MultitouchBridgeCallbackRouter.lock)
 
-        lifecycleQueue.async { [weak self] in
-            guard let self = self else { return }
-            self.detachAllDevicesOnQueue(deferRelease: true)
-            self.attachAllDevicesOnQueue()
+        runOnMain { [weak self] in
+            guard let self = self, !self.isStopped else { return }
+            self.detachAllDevicesOnMain(deferRelease: true)
+            self.attachAllDevicesOnMain()
         }
     }
 
-    private func enumerateDevices() -> [(MTDeviceRef, UInt64)] {
+    /// Enumerates devices on the main thread and IMMEDIATELY retains each MTDeviceRef
+    /// while the backing CFArray is still alive, preventing use-after-free.
+    /// Caller owns the returned +1 CF references and MUST release each one.
+    private func enumerateRetainedDevicesOnMain() -> [(MTDeviceRef, UInt64)] {
         guard let createList = fnCreateList,
               let cfArray = createList()?.takeRetainedValue() else {
             return []
@@ -175,6 +200,7 @@ final class MultitouchBridge {
         for i in 0..<count {
             guard let raw = CFArrayGetValueAtIndex(cfArray, i) else { continue }
             let dev = UnsafeMutableRawPointer(mutating: raw)
+            _ = Unmanaged<AnyObject>.fromOpaque(dev).retain()
             var devID: UInt64 = UInt64(UInt(bitPattern: dev))
             if let getID = fnGetDeviceID {
                 var hwID: UInt64 = 0
@@ -187,47 +213,52 @@ final class MultitouchBridge {
         return result
     }
 
-    private func syncDevicesIfChangedOnQueue() {
-        let current = enumerateDevices()
+    private func syncDevicesIfChangedOnMain() {
+        guard !isStopped else { return }
+        let current = enumerateRetainedDevicesOnMain()
         let currentIDs = Set(current.map { $0.1 })
 
-        stateLock.lock()
-        let changed = currentIDs != attachedDeviceIDs
-        stateLock.unlock()
-
-        if changed {
-            detachAllDevicesOnQueue(deferRelease: true)
-            attachAllDevicesOnQueue()
+        if currentIDs == attachedDeviceIDs {
+            // Release temporary retained refs from enumeration
+            for (dev, _) in current {
+                Unmanaged<AnyObject>.fromOpaque(dev).release()
+            }
+            return
         }
+
+        detachAllDevicesOnMain(deferRelease: true)
+        attachRetainedDevicesOnMain(current)
     }
 
-    private func attachAllDevicesOnQueue() {
-        guard let register = fnRegisterCallback, let start = fnStart else { return }
-        let devices = enumerateDevices()
+    private func attachAllDevicesOnMain() {
+        let devices = enumerateRetainedDevicesOnMain()
+        attachRetainedDevicesOnMain(devices)
+    }
 
-        stateLock.lock()
+    /// Consumes the +1 retained `devices` array.
+    private func attachRetainedDevicesOnMain(_ devices: [(MTDeviceRef, UInt64)]) {
+        guard let register = fnRegisterCallback, let start = fnStart else {
+            for (dev, _) in devices {
+                Unmanaged<AnyObject>.fromOpaque(dev).release()
+            }
+            return
+        }
+
         for (dev, devID) in devices {
-            // Retain CFTypeRef device while attached
-            _ = Unmanaged<AnyObject>.fromOpaque(dev).retain()
             register(dev, mtContactCallback)
             start(dev, 0)
             attachedDevices.append(dev)
             attachedDeviceIDs.insert(devID)
         }
-        let total = attachedDevices.count
-        stateLock.unlock()
-
-        onDeviceCountChanged(total)
+        onDeviceCountChanged(attachedDevices.count)
     }
 
-    private func detachAllDevicesOnQueue(deferRelease: Bool) {
+    private func detachAllDevicesOnMain(deferRelease: Bool) {
         guard let unregister = fnUnregisterCallback, let stop = fnStop else { return }
 
-        stateLock.lock()
         let devices = attachedDevices
         attachedDevices.removeAll()
         attachedDeviceIDs.removeAll()
-        stateLock.unlock()
 
         for dev in devices {
             unregister(dev, mtContactCallback)
@@ -236,7 +267,7 @@ final class MultitouchBridge {
 
         if deferRelease && !devices.isEmpty {
             // Let MultitouchSupport's internal thread finish draining before releasing CF refs
-            lifecycleQueue.asyncAfter(deadline: .now() + 0.35) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 for dev in devices {
                     Unmanaged<AnyObject>.fromOpaque(dev).release()
                 }
