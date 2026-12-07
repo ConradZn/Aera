@@ -83,7 +83,7 @@ open build/Aera.app
 
 ## ✦ PrismUI — ConradZn Identity
 
-**Aera** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (obsidian surfaces, monochrome obsidian & brushed silver chrome icons with the `✦` mark, floating glass navigation, and zero-dependency Swift craftsmanship).
+**Aera** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (minimalist dark surfaces, monochrome dark & brushed silver chrome icons with the `✦` mark, clean native navigation, and zero-dependency Swift craftsmanship).
 
 Part of the **PrismUI macOS Suite**:
 - **[Aera](https://github.com/ConradZn/Aera)** — Zero-delay double-tap-to-drag for macOS & OpenCore touchpads
