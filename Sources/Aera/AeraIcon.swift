@@ -2,9 +2,9 @@ import AppKit
 import SwiftUI
 import CoreGraphics
 
-/// Renders the custom Tahoe Liquid Glass purple "A" + cutout star logo for Aera:
-/// - Menu bar: centered sculpted "A" with violet 4-point star lighting up on trackpad touch
-/// - App & Panel icon: vibrant Tahoe purple liquid-glass squircle + centered sculpted "A" with star cutout
+/// Renders the PrismUI monochrome obsidian + brushed silver "A" + cutout star logo for Aera:
+/// - Menu bar: centered sculpted "A" with silver 4-point star lighting up on trackpad touch
+/// - App & Panel icon: obsidian glass squircle + brushed silver gradient sculpted "A" with star cutout
 enum AeraIcon {
     private static func mapPoint(_ x: CGFloat, _ y: CGFloat, in rect: CGRect) -> CGPoint {
         let sx = rect.width / 64.0
@@ -52,7 +52,7 @@ enum AeraIcon {
         return p
     }
 
-    /// Menu bar icon: centered sculpted "A" + violet star lighting up on touch!
+    /// Menu bar icon: centered sculpted "A" + brushed silver star lighting up on touch!
     static func menuBarImage(isTouching: Bool, isDragging: Bool, isWarning: Bool) -> NSImage {
         let size = NSSize(width: 20, height: 18)
         let showStar = isTouching || isDragging
@@ -83,9 +83,9 @@ enum AeraIcon {
                 ctx.addPath(starPath)
                 ctx.clip()
                 let cols = [
-                    CGColor(colorSpace: cs, components: [0.58, 0.44, 1.0, 1.0])!,
-                    CGColor(colorSpace: cs, components: [0.74, 0.34, 0.99, 1.0])!,
-                    CGColor(colorSpace: cs, components: [0.91, 0.72, 1.0, 1.0])!
+                    CGColor(colorSpace: cs, components: [1.00, 1.00, 1.00, 1.0])!,
+                    CGColor(colorSpace: cs, components: [0.831, 0.831, 0.847, 1.0])!,
+                    CGColor(colorSpace: cs, components: [0.541, 0.541, 0.584, 1.0])!
                 ] as CFArray
                 let grad = CGGradient(colorsSpace: cs, colors: cols, locations: [0.0, 0.5, 1.0])!
                 ctx.drawLinearGradient(grad, start: mapPoint(34, 14, in: gridRect), end: mapPoint(52, 33, in: gridRect), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
@@ -102,7 +102,7 @@ enum AeraIcon {
         return img
     }
 
-    /// Full-color macOS Tahoe Liquid Glass purple squircle icon with centered sculpted "A" + cutout star.
+    /// Full-color PrismUI obsidian squircle icon with brushed silver sculpted "A" + cutout star.
     static func fullColorNSImage(size: CGFloat, padded: Bool = false) -> NSImage {
         let nsSize = NSSize(width: size, height: size)
         return NSImage(size: nsSize, flipped: false) { rect in
@@ -121,10 +121,10 @@ enum AeraIcon {
                 ctx.setShadow(
                     offset: CGSize(width: 0, height: -rect.width * 0.018),
                     blur: rect.width * 0.036,
-                    color: CGColor(colorSpace: cs, components: [0.02, 0.01, 0.06, 0.55])!
+                    color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.62])!
                 )
                 ctx.addPath(bgPath)
-                ctx.setFillColor(CGColor(colorSpace: cs, components: [0.047, 0.043, 0.075, 1.0])!)
+                ctx.setFillColor(CGColor(colorSpace: cs, components: [0.035, 0.035, 0.043, 1.0])!)
                 ctx.fillPath()
                 ctx.restoreGState()
             }
@@ -133,11 +133,11 @@ enum AeraIcon {
             ctx.addPath(bgPath)
             ctx.clip()
 
-            // Deep midnight obsidian-violet background matching PrismUI dark identity (#08070C -> #0D0C14 -> #12101E)
+            // Applio monochrome obsidian background (#09090B -> #111114 -> #1A1A1F)
             let bgColors = [
-                CGColor(colorSpace: cs, components: [0.075, 0.063, 0.125, 1.0])!, // #131020 top-right subtle lift
-                CGColor(colorSpace: cs, components: [0.051, 0.047, 0.078, 1.0])!, // #0D0C14 mid
-                CGColor(colorSpace: cs, components: [0.031, 0.027, 0.047, 1.0])!  // #08070C bottom-left deep obsidian
+                CGColor(colorSpace: cs, components: [0.102, 0.102, 0.122, 1.0])!, // #1A1A1F top-right subtle lift
+                CGColor(colorSpace: cs, components: [0.067, 0.067, 0.078, 1.0])!, // #111114 mid
+                CGColor(colorSpace: cs, components: [0.035, 0.035, 0.043, 1.0])!  // #09090B bottom-left deep obsidian
             ] as CFArray
             let bgGrad = CGGradient(colorsSpace: cs, colors: bgColors, locations: [0.0, 0.50, 1.0])!
             ctx.drawLinearGradient(
@@ -147,12 +147,12 @@ enum AeraIcon {
                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
             )
 
-            // Delicate ambient periwinkle-violet mist behind the letter
+            // Delicate ambient cool-silver sheen behind the letter
             let mistCenter = mapPoint(36.0, 26.0, in: tileRect)
             let mistColors = [
-                CGColor(colorSpace: cs, components: [0.616, 0.561, 1.000, 0.13])!, // #9D8FFF soft mist
-                CGColor(colorSpace: cs, components: [0.520, 0.450, 0.960, 0.04])!,
-                CGColor(colorSpace: cs, components: [0.051, 0.047, 0.078, 0.00])!
+                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 0.11])!,
+                CGColor(colorSpace: cs, components: [0.831, 0.831, 0.847, 0.04])!,
+                CGColor(colorSpace: cs, components: [0.035, 0.035, 0.043, 0.00])!
             ] as CFArray
             let mist = CGGradient(colorsSpace: cs, colors: mistColors, locations: [0.0, 0.52, 1.0])!
             ctx.drawRadialGradient(
@@ -164,12 +164,12 @@ enum AeraIcon {
                 options: [.drawsAfterEndLocation]
             )
 
-            // Centered sculpted "A" filled with soft periwinkle-lavender gradient (#ECE7FF -> #C6BFFA -> #8D7FF7) + crisp star cutout
+            // Centered sculpted "A" filled with brushed silver chrome gradient (#FFFFFF -> #D4D4D8 -> #8A8A95) + crisp star cutout
             ctx.saveGState()
             ctx.setShadow(
                 offset: CGSize(width: 0, height: -tileRect.height * 0.014),
                 blur: tileRect.width * 0.055,
-                color: CGColor(colorSpace: cs, components: [0.553, 0.498, 0.969, 0.30])!
+                color: CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 0.22])!
             )
             ctx.beginTransparencyLayer(in: tileRect, auxiliaryInfo: nil)
             ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 1.0])!)
@@ -178,36 +178,36 @@ enum AeraIcon {
             ctx.setBlendMode(.clear)
             ctx.addPath(makeStarPath(cx: 42.0, cy: 24.5, r: 10.6, in: tileRect))
             ctx.fillPath()
-            // Fill the sculpted A silhouette with the soft lavender-to-periwinkle gradient
+            // Fill the sculpted A silhouette with brushed silver chrome gradient
             ctx.setBlendMode(.sourceIn)
             let letterCols = [
-                CGColor(colorSpace: cs, components: [0.925, 0.906, 1.000, 1.0])!, // #ECE7FF left
-                CGColor(colorSpace: cs, components: [0.788, 0.757, 0.980, 1.0])!, // #C9C1FA mid
-                CGColor(colorSpace: cs, components: [0.569, 0.514, 0.980, 1.0])!  // #9183FA right
+                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // #FFFFFF highlight
+                CGColor(colorSpace: cs, components: [0.831, 0.831, 0.847, 1.0])!, // #D4D4D8 brushed silver
+                CGColor(colorSpace: cs, components: [0.541, 0.541, 0.584, 1.0])!  // #8A8A95 deep chrome
             ] as CFArray
             let letterGrad = CGGradient(colorsSpace: cs, colors: letterCols, locations: [0.0, 0.52, 1.0])!
             ctx.drawLinearGradient(
                 letterGrad,
-                start: mapPoint(15, 22, in: tileRect),
-                end: mapPoint(49, 44, in: tileRect),
+                start: mapPoint(15, 20, in: tileRect),
+                end: mapPoint(49, 46, in: tileRect),
                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
             )
             ctx.endTransparencyLayer()
             ctx.restoreGState()
 
-            // Crisp luminous lavender-periwinkle star nestled inside the cutout
+            // Crisp luminous platinum silver star nestled inside the cutout
             let starPath = makeStarPath(cx: 42.0, cy: 24.5, r: 8.2, in: tileRect)
             ctx.saveGState()
             ctx.setShadow(
                 offset: .zero,
                 blur: tileRect.width * 0.055,
-                color: CGColor(colorSpace: cs, components: [0.616, 0.561, 1.000, 0.55])!
+                color: CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 0.48])!
             )
             ctx.addPath(starPath)
             ctx.clip()
             let starCols = [
-                CGColor(colorSpace: cs, components: [0.945, 0.929, 1.000, 1.0])!, // #F1EDFF
-                CGColor(colorSpace: cs, components: [0.635, 0.576, 1.000, 1.0])!  // #A293FF
+                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // #FFFFFF
+                CGColor(colorSpace: cs, components: [0.631, 0.631, 0.667, 1.0])!  // #A1A1AA
             ] as CFArray
             let starGrad = CGGradient(colorsSpace: cs, colors: starCols, locations: [0.0, 1.0])!
             ctx.drawLinearGradient(
@@ -218,9 +218,9 @@ enum AeraIcon {
             )
             ctx.restoreGState()
 
-            // Subtle Tahoe glass edge rim
+            // Subtle obsidian glass edge rim
             ctx.addPath(bgPath)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [0.85, 0.82, 1.00, 0.16])!)
+            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.00, 1.00, 1.00, 0.16])!)
             ctx.setLineWidth(max(1.0, tileRect.width * (1.5 / 64.0)))
             ctx.strokePath()
 

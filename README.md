@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-13%20%E2%80%93%2026%20Tahoe-9E3CE8?style=flat-square&logo=apple&logoColor=white" alt="macOS 13-26 Tahoe" />
-  <img src="https://img.shields.io/badge/Swift-Zero%20Dependencies-6355D4?style=flat-square&logo=swift&logoColor=white" alt="Swift Zero Dependencies" />
+  <img src="https://img.shields.io/badge/macOS-13%20%E2%80%93%2026%20Tahoe-27272A?style=flat-square&logo=apple&logoColor=white" alt="macOS 13-26 Tahoe" />
+  <img src="https://img.shields.io/badge/Swift-Zero%20Dependencies-3F3F46?style=flat-square&logo=swift&logoColor=white" alt="Swift Zero Dependencies" />
   <img src="https://img.shields.io/badge/Languages-EN%20%C2%B7%20CS%20%C2%B7%20SK%20%C2%B7%20DE%20%C2%B7%20ES%20%C2%B7%20IT-7D2FF1?style=flat-square" alt="6 Languages" />
   <img src="https://img.shields.io/badge/Identity-PrismUI-A758FF?style=flat-square" alt="PrismUI Identity" />
   <img src="https://img.shields.io/badge/License-MIT-39D98A?style=flat-square" alt="MIT License" />
@@ -83,7 +83,7 @@ open build/Aera.app
 
 ## ✦ PrismUI — ConradZn Identity
 
-**Aera** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (obsidian surfaces, Tahoe Liquid Glass violet icons with the `✦` mark, floating glass navigation, and zero-dependency Swift craftsmanship).
+**Aera** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (obsidian surfaces, monochrome obsidian & brushed silver chrome icons with the `✦` mark, floating glass navigation, and zero-dependency Swift craftsmanship).
 
 Part of the **PrismUI macOS Suite**:
 - **[Aera](https://github.com/ConradZn/Aera)** — Zero-delay double-tap-to-drag for macOS & OpenCore touchpads
@@ -97,7 +97,7 @@ Part of the **PrismUI macOS Suite**:
 ---
 
 <p align="center">
-  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20ConradZn-9E3CE8?style=for-the-badge&logo=buy-me-a-coffee&logoColor=white" alt="Buy Me a Coffee" /></a>
+  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20ConradZn-D4D4D8?style=for-the-badge&logo=buy-me-a-coffee&logoColor=09090B" alt="Buy Me a Coffee" /></a>
 </p>
 
 <p align="center">
