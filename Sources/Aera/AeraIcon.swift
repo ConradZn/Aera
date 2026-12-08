@@ -27,28 +27,19 @@ enum AeraIcon {
             ctx.setLineWidth(1.45)
             ctx.strokePath()
 
-            // Flowing Siri-inspired wave inside the touchpad
-            let wave = CGMutablePath()
-            wave.move(to: CGPoint(x: padRect.minX + 2.6, y: padRect.midY - 0.5))
-            wave.addCurve(
-                to: CGPoint(x: padRect.midX, y: padRect.midY + 1.8),
-                control1: CGPoint(x: padRect.minX + 5.2, y: padRect.midY - 0.5),
-                control2: CGPoint(x: padRect.midX - 2.2, y: padRect.midY + 2.1)
-            )
-            wave.addCurve(
-                to: CGPoint(x: padRect.maxX - 2.6, y: padRect.midY - 0.5),
-                control1: CGPoint(x: padRect.midX + 2.2, y: padRect.midY + 1.5),
-                control2: CGPoint(x: padRect.maxX - 5.2, y: padRect.midY - 0.5)
-            )
+            // Two clean concentric circular double-tap ripples inside the touchpad
+            let cx = padRect.midX, cy = padRect.midY
             ctx.saveGState()
-            ctx.addPath(wave)
-            ctx.setLineCap(.round)
-            ctx.setLineWidth(active ? 2.0 : 1.55)
             if active {
                 ctx.setStrokeColor(CGColor(colorSpace: cs, components: [0.92, 0.96, 1.0, 1.0])!)
             } else {
                 ctx.setStrokeColor(NSColor.labelColor.cgColor)
             }
+            ctx.setLineWidth(1.25)
+            ctx.addEllipse(in: CGRect(x: cx - 4.3, y: cy - 4.3, width: 8.6, height: 8.6))
+            ctx.strokePath()
+            ctx.setLineWidth(1.35)
+            ctx.addEllipse(in: CGRect(x: cx - 2.0, y: cy - 2.0, width: 4.0, height: 4.0))
             ctx.strokePath()
             ctx.restoreGState()
 
@@ -221,98 +212,70 @@ enum AeraIcon {
                 options: [.drawsAfterEndLocation]
             )
 
-            // Secondary harmonic echo wave (glides smoothly edge-to-edge inside touchpad with zero clipped endcaps)
-            func makeWavePath(yOffset: CGFloat, amp: CGFloat, phaseShift: CGFloat) -> CGPath {
-                let p = CGMutablePath()
-                let x0 = padRect.minX - 2.0 * s
-                let x1 = padRect.maxX + 2.0 * s
-                let midY = padRect.midY + yOffset * s
-                let steps = 72
-                for idx in 0...steps {
-                    let t = CGFloat(idx) / CGFloat(steps)
-                    let x = x0 + (x1 - x0) * t
-                    let env = sin(t * .pi)
-                    let y = midY + sin((t - 0.5) * .pi * 2.15 + phaseShift) * amp * s * (0.28 + 0.72 * env * env)
-                    if idx == 0 { p.move(to: CGPoint(x: x, y: y)) }
-                    else { p.addLine(to: CGPoint(x: x, y: y)) }
-                }
-                return p
+            // Two concentric circular double-tap waves (Siri luminous chrome + subtle prismatic aura)
+            let cx = padRect.midX
+            let cy = padRect.midY
+
+            func drawLuminousRing(radius: CGFloat, lineWidth: CGFloat, auraWidth: CGFloat, intensity: CGFloat) {
+                let rRect = CGRect(x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2)
+                let ringPath = CGPath(ellipseIn: rRect, transform: nil)
+
+                // Soft prismatic warm-peach / cool-ice Siri halo around the circular wave
+                ctx.saveGState()
+                ctx.setShadow(
+                    offset: CGSize(width: -0.6 * s, height: 1.0 * s),
+                    blur: 4.5 * s,
+                    color: CGColor(colorSpace: cs, components: [0.98, 0.80, 0.62, 0.42 * intensity])!
+                )
+                ctx.addPath(ringPath)
+                ctx.setStrokeColor(CGColor(colorSpace: cs, components: [0.70, 0.85, 1.00, 0.30 * intensity])!)
+                ctx.setLineWidth(auraWidth)
+                ctx.strokePath()
+                ctx.restoreGState()
+
+                // Crisp 3D liquid-chrome ring stroke with directional top-left specular & cool-ice bottom bounce
+                ctx.saveGState()
+                ctx.setShadow(
+                    offset: CGSize(width: 0, height: -1.1 * s),
+                    blur: 3.4 * s,
+                    color: CGColor(colorSpace: cs, components: [0.58, 0.80, 1.00, 0.45 * intensity])!
+                )
+                ctx.beginTransparencyLayer(in: padRect, auxiliaryInfo: nil)
+                ctx.addPath(ringPath)
+                ctx.setLineWidth(lineWidth)
+                ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 1])!)
+                ctx.strokePath()
+                ctx.setBlendMode(.sourceIn)
+                let ringCols = [
+                    CGColor(colorSpace: cs, components: [1.00, 1.00, 1.00, 1.00 * intensity])!, // specular white top-left
+                    CGColor(colorSpace: cs, components: [0.88, 0.93, 1.00, 0.88 * intensity])!, // cool-chrome mid
+                    CGColor(colorSpace: cs, components: [0.98, 0.89, 0.80, 0.72 * intensity])!, // subtle Siri warm sheen
+                    CGColor(colorSpace: cs, components: [0.94, 0.96, 1.00, 0.92 * intensity])!  // crisp bottom-right bounce
+                ] as CFArray
+                let ringGrad = CGGradient(colorsSpace: cs, colors: ringCols, locations: [0.0, 0.36, 0.70, 1.0])!
+                ctx.drawLinearGradient(
+                    ringGrad,
+                    start: CGPoint(x: cx - radius, y: cy + radius),
+                    end: CGPoint(x: cx + radius, y: cy - radius),
+                    options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+                )
+                ctx.endTransparencyLayer()
+                ctx.restoreGState()
             }
 
-            let wave1 = makeWavePath(yOffset: 0.4, amp: 5.8, phaseShift: 0.0)
-            let wave2 = makeWavePath(yOffset: -1.4, amp: 3.6, phaseShift: -0.65)
+            // Outer wave (1st tap ripple)
+            drawLuminousRing(radius: 12.2 * s, lineWidth: 1.85 * s, auraWidth: 3.8 * s, intensity: 0.82)
+            // Inner wave (2nd tap ripple — brighter & crisper)
+            drawLuminousRing(radius: 6.4 * s, lineWidth: 2.15 * s, auraWidth: 4.2 * s, intensity: 1.00)
 
-            // Subtle warm-peach / cool-ice prismatic aura around primary wave crest (matching Siri Reference 2)
+            // Crisp machined center tap-point bead
+            let dotR = 1.65 * s
+            let dotRect = CGRect(x: cx - dotR, y: cy - dotR, width: dotR * 2, height: dotR * 2)
             ctx.saveGState()
-            ctx.setShadow(offset: CGSize(width: 0, height: 0.8 * s), blur: 5.5 * s, color: CGColor(colorSpace: cs, components: [0.98, 0.80, 0.62, 0.50])!)
-            ctx.beginTransparencyLayer(in: padRect, auxiliaryInfo: nil)
-            ctx.addPath(wave1)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 1])!)
-            ctx.setLineWidth(4.0 * s)
-            ctx.setLineCap(.round)
-            ctx.strokePath()
-            ctx.setBlendMode(.sourceIn)
-            let auraCols = [
-                CGColor(colorSpace: cs, components: [0.72, 0.86, 1.00, 0.00])!,
-                CGColor(colorSpace: cs, components: [0.72, 0.86, 1.00, 0.42])!,
-                CGColor(colorSpace: cs, components: [1.00, 0.90, 0.78, 0.48])!,
-                CGColor(colorSpace: cs, components: [0.72, 0.86, 1.00, 0.00])!
-            ] as CFArray
-            let auraGrad = CGGradient(colorsSpace: cs, colors: auraCols, locations: [0.0, 0.28, 0.72, 1.0])!
-            ctx.drawLinearGradient(auraGrad, start: CGPoint(x: padRect.minX, y: padRect.midY), end: CGPoint(x: padRect.maxX, y: padRect.midY), options: [])
-            ctx.endTransparencyLayer()
-            ctx.restoreGState()
-
-            // Secondary harmonic echo ribbon (represents the 2nd tap in double-tap)
-            ctx.saveGState()
-            ctx.beginTransparencyLayer(in: padRect, auxiliaryInfo: nil)
-            ctx.addPath(wave2)
-            ctx.setLineWidth(1.35 * s)
-            ctx.setLineCap(.round)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 1])!)
-            ctx.strokePath()
-            ctx.setBlendMode(.sourceIn)
-            let w2Cols = [
-                CGColor(colorSpace: cs, components: [0.80, 0.84, 0.90, 0.00])!,
-                CGColor(colorSpace: cs, components: [0.85, 0.90, 0.98, 0.55])!,
-                CGColor(colorSpace: cs, components: [0.98, 0.98, 1.00, 0.60])!,
-                CGColor(colorSpace: cs, components: [0.80, 0.84, 0.90, 0.00])!
-            ] as CFArray
-            let w2Grad = CGGradient(colorsSpace: cs, colors: w2Cols, locations: [0.0, 0.30, 0.70, 1.0])!
-            ctx.drawLinearGradient(
-                w2Grad,
-                start: CGPoint(x: padRect.minX, y: padRect.midY),
-                end: CGPoint(x: padRect.maxX, y: padRect.midY),
-                options: []
-            )
-            ctx.endTransparencyLayer()
-            ctx.restoreGState()
-
-            // Primary luminous 3D Siri-style liquid-chrome wave ribbon
-            ctx.saveGState()
-            ctx.setShadow(offset: CGSize(width: 0, height: -1.2 * s), blur: 4.0 * s, color: CGColor(colorSpace: cs, components: [0.55, 0.78, 1.00, 0.52])!)
-            ctx.beginTransparencyLayer(in: padRect, auxiliaryInfo: nil)
-            ctx.addPath(wave1)
-            ctx.setLineWidth(2.35 * s)
-            ctx.setLineCap(.round)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 1])!)
-            ctx.strokePath()
-            ctx.setBlendMode(.sourceIn)
-            let w1Cols = [
-                CGColor(colorSpace: cs, components: [0.85, 0.88, 0.94, 0.00])!,
-                CGColor(colorSpace: cs, components: [0.92, 0.96, 1.00, 0.92])!,
-                CGColor(colorSpace: cs, components: [1.00, 1.00, 1.00, 1.00])!,
-                CGColor(colorSpace: cs, components: [0.86, 0.92, 1.00, 0.92])!,
-                CGColor(colorSpace: cs, components: [0.85, 0.88, 0.94, 0.00])!
-            ] as CFArray
-            let w1Grad = CGGradient(colorsSpace: cs, colors: w1Cols, locations: [0.0, 0.22, 0.50, 0.78, 1.0])!
-            ctx.drawLinearGradient(
-                w1Grad,
-                start: CGPoint(x: padRect.minX, y: padRect.midY),
-                end: CGPoint(x: padRect.maxX, y: padRect.midY),
-                options: []
-            )
-            ctx.endTransparencyLayer()
+            ctx.setShadow(offset: .zero, blur: 3.5 * s, color: CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.75])!)
+            ctx.addEllipse(in: dotRect)
+            ctx.setFillColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.96])!)
+            ctx.fillPath()
             ctx.restoreGState()
 
             // Subtle machined top glass reflection across the upper touchpad surface
