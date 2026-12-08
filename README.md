@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon-1024.png?v=1.6.1" width="128" height="128" alt="Aera Icon" />
+  <img src="assets/icon-1024.png?v=3d2.6.1" width="128" height="128" alt="Aera Icon" />
 </p>
 
 <h1 align="center">Aera</h1>
@@ -42,7 +42,7 @@
       <sub><strong>Video Timeline Scrubbing (0 ms snap)</strong> — Scrub YouTube, QuickTime, and video editors to the exact second without post-lift overshoot.</sub>
     </td>
     <td align="center" valign="middle" width="42%">
-      <img src="docs/media/aera-popover.png" width="320" alt="Aera Menu Bar Popover (English UI)" /><br />
+      <img src="docs/media/aera-popover.png?v=3d2" width="320" alt="Aera Menu Bar Popover (English UI)" /><br />
       <sub><strong>Native Menu Bar Panel (<code>A✦</code>)</strong> — Live finger counter, Windows Mode, OpenCore Precision Cursor tuning, and 6 languages.</sub>
     </td>
   </tr>
@@ -83,7 +83,7 @@ open build/Aera.app
 
 ## ✦ PrismUI — ConradZn Identity
 
-**Aera** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (minimalist dark surfaces, monochrome dark & brushed silver chrome icons with the `✦` mark, clean native navigation, and zero-dependency Swift craftsmanship).
+**Aera** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (minimalist dark surfaces, bespoke 3D macOS graphite & brushed chrome icons, clean native navigation, and zero-dependency Swift craftsmanship).
 
 Part of the **PrismUI macOS Suite**:
 - **[Aera](https://github.com/ConradZn/Aera)** — Zero-delay double-tap-to-drag for macOS & OpenCore touchpads
