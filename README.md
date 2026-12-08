@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-13%20%E2%80%93%2026%20Tahoe-27272A?style=flat-square&logo=apple&logoColor=white" alt="macOS 13-27 Tahoe" />
+  <img src="https://img.shields.io/badge/macOS-13%20%E2%80%93%2026%20Tahoe-27272A?style=flat-square&logo=apple&logoColor=white" alt="macOS 13-27 Golden Gate" />
   <img src="https://img.shields.io/badge/Swift-Zero%20Dependencies-3F3F46?style=flat-square&logo=swift&logoColor=white" alt="Swift Zero Dependencies" />
   <img src="https://img.shields.io/badge/Languages-EN%20%C2%B7%20CS%20%C2%B7%20SK%20%C2%B7%20DE%20%C2%B7%20ES%20%C2%B7%20IT-7D2FF1?style=flat-square" alt="6 Languages" />
   <img src="https://img.shields.io/badge/Identity-PrismUI-A758FF?style=flat-square" alt="PrismUI Identity" />
