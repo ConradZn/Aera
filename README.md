@@ -97,7 +97,7 @@ Part of the **PrismUI macOS Suite**:
 ---
 
 <p align="center">
-  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20ConradZn-D4D4D8?style=for-the-badge&logo=buy-me-a-coffee&logoColor=09090B" alt="Buy Me a Coffee" /></a>
+  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner.png?v=1" width="760" alt="Support ConradZn on Buy Me a Coffee" /></a>
 </p>
 
 <p align="center">
