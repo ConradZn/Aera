@@ -85,7 +85,7 @@ open build/Aera.app
 [MIT](LICENSE)
 
 <p align="center">
-  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner.png?v=6" width="760" alt="Support ConradZn on Buy Me a Coffee" /></a>
+  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner.png?v=7" width="760" alt="Support ConradZn on Buy Me a Coffee" /></a>
 </p>
 
 <p align="center">
