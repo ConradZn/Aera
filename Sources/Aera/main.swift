@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import SwiftUI
 
 if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-icons" {
     let outDir = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
@@ -33,6 +34,69 @@ if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-ico
         savePNG(px, padded: true, to: iconsetDir.appendingPathComponent(name))
     }
     savePNG(1024, padded: false, to: outDir.appendingPathComponent("icon-1024.png"))
+    exit(0)
+}
+
+if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-screenshots" {
+    let outDir = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+    try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+
+    let app = NSApplication.shared
+    app.setActivationPolicy(.prohibited)
+    app.appearance = NSAppearance(named: .darkAqua)
+
+    let store = SettingsStore()
+    let prevLang = store.language
+    let prevEnabled = store.isEnabled
+    store.language = .en
+    store.isEnabled = true
+    store.isAccessibilityGranted = true
+    store.isMacOSBuiltInDraggingEnabled = false
+    store.liveStatus = .idle
+    store.liveTouchCount = 0
+
+    let root = PopoverView(
+        settings: store,
+        onOpenAccessibilitySettings: {},
+        onOpenTrackpadSettings: {},
+        onReattachDevices: {},
+        onHeightChanged: {},
+        onQuit: {}
+    )
+    .padding(14)
+    .background(Color(red: 0.025, green: 0.028, blue: 0.036))
+
+    let host = NSHostingView(rootView: root)
+    host.appearance = NSAppearance(named: .darkAqua)
+    let fit = host.fittingSize
+    let size = NSSize(width: ceil(fit.width), height: ceil(fit.height))
+    host.frame = NSRect(origin: .zero, size: size)
+
+    let win = NSWindow(contentRect: NSRect(origin: NSPoint(x: -4000, y: -4000), size: size), styleMask: [.borderless], backing: .buffered, defer: false)
+    win.isOpaque = false
+    win.backgroundColor = .clear
+    win.appearance = NSAppearance(named: .darkAqua)
+    win.contentView = host
+    win.orderBack(nil)
+    host.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.35))
+
+    if let rep = NSBitmapImageRep(
+        bitmapDataPlanes: nil,
+        pixelsWide: Int(size.width * 2),
+        pixelsHigh: Int(size.height * 2),
+        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+        colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+    ) {
+        rep.size = size
+        host.cacheDisplay(in: host.bounds, to: rep)
+        if let data = rep.representation(using: .png, properties: [:]) {
+            try? data.write(to: outDir.appendingPathComponent("aera-popover.png"))
+        }
+    }
+
+    store.language = prevLang
+    store.isEnabled = prevEnabled
     exit(0)
 }
 

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Aera — Double-tap. Drag. Drop instantly.</title>
   <meta name="description" content="Zero-delay double-tap-to-drag for macOS & OpenCore — just like Windows Precision Touchpad. Instant 0 ms release for windows, video timelines, and text selection." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3d3" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3d3" />
-  <meta name="theme-color" content="#09090B" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3d5" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3d5" />
+  <meta name="theme-color" content="#08090C" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -911,23 +911,23 @@
       .pg-arena { height: 270px; }
     }
   
-    /* === PrismUI V3 Spectral Obsidian === */
+    /* === PrismUI V3 Obsidian Atmospheric === */
     :root {
-      --canvas: #060910;
-      --surface: rgba(11, 15, 24, 0.84);
-      --surface-solid: #0C101A;
-      --surface-subtle: #111725;
-      --border: rgba(218, 232, 255, 0.09);
-      --border-strong: rgba(218, 232, 255, 0.17);
+      --canvas: #08090C;
+      --surface: rgba(15, 17, 22, 0.84);
+      --surface-solid: #0F1116;
+      --surface-subtle: #14171E;
+      --border: rgba(226, 236, 255, 0.09);
+      --border-strong: rgba(226, 236, 255, 0.17);
       --text: #F5F7FC;
       --text-secondary: #9CA6BA;
       --muted: #6C768B;
-      --accent-violet: #A78BFA;
-      --accent-indigo: #38BDF8;
-      --accent-lilac: #E2E8F8;
-      --accent: linear-gradient(115deg, #38BDF8 0%, #8B5CF6 52%, #FB923C 100%);
+      --accent-violet: #D4D6DD;
+      --accent-indigo: #4BA8FF;
+      --accent-lilac: #F4F6FA;
+      --accent: linear-gradient(115deg, #FFFFFF 0%, #D2E4FA 50%, #F4B97E 100%);
       --btn-bg: #F5F7FC;
-      --btn-text: #060910;
+      --btn-text: #08090C;
     }
     body::before {
       content: "";
@@ -936,9 +936,10 @@
       pointer-events: none;
       z-index: -1;
       background:
-        radial-gradient(640px 360px at 78% 12%, rgba(139, 92, 246, 0.14), transparent 65%),
-        radial-gradient(520px 300px at 88% 22%, rgba(251, 146, 60, 0.11), transparent 62%),
-        radial-gradient(560px 320px at 22% 16%, rgba(56, 189, 248, 0.10), transparent 65%);
+        radial-gradient(760px 440px at 18% 92%, rgba(75, 168, 255, 0.11), transparent 64%),
+        radial-gradient(540px 320px at 50% 96%, rgba(220, 234, 252, 0.05), transparent 62%),
+        radial-gradient(760px 440px at 84% 92%, rgba(240, 146, 62, 0.10), transparent 64%),
+        radial-gradient(620px 320px at 50% 6%, rgba(220, 232, 255, 0.045), transparent 65%);
     }
     body::after {
       content: "";
@@ -946,7 +947,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 999;
-      opacity: 0.032;
+      opacity: 0.028;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
     .slogan {
@@ -988,7 +989,7 @@
   <header class="header-wrap">
     <nav class="header-bar" aria-label="Main navigation">
       <a href="#" class="brand">
-        <img class="brand-icon" src="./favicon.svg?v=3d3" alt="Aera" />
+        <img class="brand-icon" src="./favicon.svg?v=3d5" alt="Aera" />
         <span>Aera</span>
       </a>
 
@@ -1035,7 +1036,7 @@
           <span data-i18n="heroBadge">v1.6.1 · macOS 13+ · Apple &amp; OpenCore</span>
         </div>
 
-        <img class="hero-app-icon" src="./apple-touch-icon.png?v=3d3" width="96" height="96" alt="Aera icon" />
+        <img class="hero-app-icon" src="./apple-touch-icon.png?v=3d5" width="96" height="96" alt="Aera icon" />
 
         <h1>Aera</h1>
 
