@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon-1024.png?v=3d2.6.1" width="112" height="112" alt="Aera Icon" />
+  <img src="assets/icon-1024.png?v=3d3" width="112" height="112" alt="Aera Icon" />
 </p>
 
 <h1 align="center">Aera</h1>
@@ -85,7 +85,7 @@ open build/Aera.app
 [MIT](LICENSE)
 
 <p align="center">
-  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner.png?v=1" width="760" alt="Support ConradZn on Buy Me a Coffee" /></a>
+  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner.png?v=3" width="760" alt="Support ConradZn on Buy Me a Coffee" /></a>
 </p>
 
 <p align="center">
