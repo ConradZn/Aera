@@ -23,7 +23,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        NSApp.applicationIconImage = AeraIcon.fullColorNSImage(size: 256)
+        if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+           let img = NSImage(contentsOf: iconURL) {
+            NSApp.applicationIconImage = img
+        } else {
+            NSApp.applicationIconImage = AeraIcon.fullColorNSImage(size: 256)
+        }
 
         engine = DragEngine(config: settings.currentConfig)
         settings.onConfigChanged = { [weak self] cfg in
@@ -101,41 +106,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         hostingView = NSHostingView(rootView: contentView)
         hostingView.translatesAutoresizingMaskIntoConstraints = false
+        hostingView.wantsLayer = true
+        hostingView.layer?.backgroundColor = NSColor.clear.cgColor
 
-        // Wrap SwiftUI content in native macOS 26 Liquid Glass (NSGlassEffectView) with
-        // graceful ultra-thin visual effect fallback on macOS 13–15.
-        let containerView: NSView
-        if #available(macOS 26.0, *) {
-            let glass = NSGlassEffectView()
-            glass.cornerRadius = 20
-            glass.contentView = hostingView
-            containerView = glass
-        } else {
-            let vfx = NSVisualEffectView()
-            vfx.material = .hudWindow
-            vfx.blendingMode = .behindWindow
-            vfx.state = .active
-            vfx.wantsLayer = true
-            vfx.layer?.cornerRadius = 18
-            vfx.layer?.masksToBounds = true
-            vfx.layer?.borderWidth = 0.75
-            vfx.layer?.borderColor = NSColor.white.withAlphaComponent(0.18).cgColor
-            vfx.addSubview(hostingView)
-            NSLayoutConstraint.activate([
-                hostingView.leadingAnchor.constraint(equalTo: vfx.leadingAnchor),
-                hostingView.trailingAnchor.constraint(equalTo: vfx.trailingAnchor),
-                hostingView.topAnchor.constraint(equalTo: vfx.topAnchor),
-                hostingView.bottomAnchor.constraint(equalTo: vfx.bottomAnchor)
-            ])
-            containerView = vfx
-        }
+        let containerView = NSView()
+        containerView.wantsLayer = true
+        containerView.layer?.backgroundColor = NSColor.clear.cgColor
+        containerView.addSubview(hostingView)
+        NSLayoutConstraint.activate([
+            hostingView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+            hostingView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+            hostingView.topAnchor.constraint(equalTo: containerView.topAnchor),
+            hostingView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor)
+        ])
 
         panel = LiquidGlassMenuPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 326, height: 280),
+            contentRect: NSRect(x: 0, y: 0, width: 342, height: 320),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
+        panel.appearance = NSAppearance(named: .darkAqua)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true

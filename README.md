@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon-1024.png?v=3d3" width="112" height="112" alt="Aera Icon" />
+  <img src="assets/icon-1024.png?v=3d5" width="112" height="112" alt="Aera Icon" />
 </p>
 
 <h1 align="center">Aera</h1>
@@ -29,7 +29,7 @@
 ## In Action
 
 <p align="center">
-  <img src="docs/media/aera-comparison.gif" width="860" alt="Built-in macOS ~500 ms sticky delay vs Aera 0 ms instant release" />
+  <img src="docs/media/aera-comparison.gif?v=3d5" width="860" alt="Built-in macOS ~500 ms sticky delay vs Aera 0 ms instant release" />
   <br />
   <sub><strong>macOS default (~500 ms hold) vs. Aera (0 ms drop)</strong> — test it live in the <a href="https://conradzn.github.io/Aera/#test">interactive sandbox</a>.</sub>
 </p>
@@ -37,11 +37,11 @@
 <table>
   <tr>
     <td align="center" valign="middle" width="58%">
-      <img src="docs/media/aera-timeline.gif" width="100%" alt="Aera 0 ms video timeline scrubbing animation" /><br />
+      <img src="docs/media/aera-timeline.gif?v=3d5" width="100%" alt="Aera 0 ms video timeline scrubbing animation" /><br />
       <sub><strong>Timeline Scrubbing</strong> — Stop on the exact frame in YouTube, QuickTime, or video editors with no overshoot.</sub>
     </td>
     <td align="center" valign="middle" width="42%">
-      <img src="docs/media/aera-popover.png?v=3d2" width="320" alt="Aera Menu Bar Popover" /><br />
+      <img src="docs/media/aera-popover.png?v=3d5" width="320" alt="Aera Menu Bar Popover" /><br />
       <sub><strong>Menu Bar Panel</strong> — Live touch counter, Windows Mode, OpenCore cursor tuning, and language switcher.</sub>
     </td>
   </tr>
@@ -85,7 +85,7 @@ open build/Aera.app
 [MIT](LICENSE)
 
 <p align="center">
-  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner.png?v=3" width="760" alt="Support ConradZn on Buy Me a Coffee" /></a>
+  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner.png?v=4" width="760" alt="Support ConradZn on Buy Me a Coffee" /></a>
 </p>
 
 <p align="center">
