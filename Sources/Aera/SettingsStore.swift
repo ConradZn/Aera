@@ -182,7 +182,7 @@ final class SettingsStore: ObservableObject {
             ud.set(0.0, forKey: Keys.pointerSmoothing)
         }
 
-        self.language = AppLanguage(rawValue: ud.string(forKey: Keys.language) ?? "") ?? .en
+        self.language = AppLanguage(rawValue: ud.string(forKey: Keys.language) ?? "") ?? AppLanguage.defaultForSystem
         self.isEnabled = ud.bool(forKey: Keys.isEnabled)
         self.preventAccidentalClick = ud.bool(forKey: Keys.preventAccidentalClick)
         self.doubleTapWindowMs = ud.double(forKey: Keys.doubleTapWindowMs)

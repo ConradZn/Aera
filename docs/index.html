@@ -560,8 +560,45 @@
     .studio-card:hover .studio-arrow { transform: translate(2px, -2px); opacity: 1; }
     .studio-card p { font-size: 14px; line-height: 1.5; max-width: 400px; opacity: 0.78; }
 
+    .lang-section {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 6px 24px 86px;
+      text-align: center;
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 28px 18px;
+      margin-top: 44px;
+    }
+    .lang-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-flag {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid rgba(17, 19, 24, 0.08);
+      box-shadow: 0 6px 18px rgba(17, 19, 24, 0.06);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .lang-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
     @media (max-width: 880px) {
       .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lang-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .faq-section { grid-template-columns: 1fr; gap: 20px; }
       .studio-card:nth-child(n) { grid-column: span 12; }
       .nav-pill { display: none; }
@@ -633,7 +670,7 @@
             <a href="https://github.com/ConradZn/Aera/releases" target="_blank" rel="noopener" data-i18n="metaRel">Releases</a>
           </div>
           <div class="meta-row">
-            <span data-i18n="metaExtra">Apple &amp; OpenCore · &lt; 500 KB · MIT</span>
+            <span data-i18n="metaExtra">Apple &amp; OpenCore · 16 languages · &lt; 500 KB · MIT</span>
           </div>
         </div>
       </div>
@@ -681,7 +718,8 @@
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="14" stroke="#111" stroke-width="2.1"/><ellipse cx="22" cy="22" rx="6.5" ry="14" stroke="var(--accent)" stroke-width="2"/><path d="M9 22h26" stroke="#111" stroke-width="2"/></svg>
-        <div class="feat-title" data-i18n="f_7">6 languages</div>
+        <div class="feat-title" data-i18n="f_7">16 languages</div>
+        <span class="accent-pill" data-i18n="ftag_7">Auto OS</span>
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><path d="M9 28c6.5 4.2 15.5 4.2 21.5-1.5 3.6-3.4 5-8.5 3.2-13.5-2.6 4.4-7.2 7.2-12.5 7.4 3.5-3.2 5.4-7.6 5.2-11.4-4 3.6-9.2 6.8-15.4 7.6 3.2 2.4 6.6 4.2 10.5 5.4-4.2 1.8-8.6 3.5-12.5 6Z" stroke="#111" stroke-width="2.1" stroke-linejoin="round"/><circle cx="32" cy="31" r="5" stroke="var(--accent)" stroke-width="2.1"/></svg>
@@ -725,6 +763,28 @@
         </div>
       </div>
       <a class="faq-contact" href="https://github.com/ConradZn/Aera/issues" target="_blank" rel="noopener" data-i18n="faqLink">Issues on GitHub →</a>
+    </div>
+  </section>
+
+  <section class="lang-section" id="languages">
+    <h2 class="section-heading" style="margin-bottom:0;" data-i18n="langHeading">Supported Languages</h2>
+    <div class="lang-grid">
+      <div class="lang-item"><span class="lang-flag">🇺🇸</span><span class="lang-name">English</span></div>
+      <div class="lang-item"><span class="lang-flag">🇨🇿</span><span class="lang-name">Čeština</span></div>
+      <div class="lang-item"><span class="lang-flag">🇸🇰</span><span class="lang-name">Slovenčina</span></div>
+      <div class="lang-item"><span class="lang-flag">🇩🇪</span><span class="lang-name">Deutsch</span></div>
+      <div class="lang-item"><span class="lang-flag">🇫🇷</span><span class="lang-name">Français</span></div>
+      <div class="lang-item"><span class="lang-flag">🇪🇸</span><span class="lang-name">Español</span></div>
+      <div class="lang-item"><span class="lang-flag">🇮🇹</span><span class="lang-name">Italiano</span></div>
+      <div class="lang-item"><span class="lang-flag">🇵🇱</span><span class="lang-name">Polski</span></div>
+      <div class="lang-item"><span class="lang-flag">🇧🇷</span><span class="lang-name">Português</span></div>
+      <div class="lang-item"><span class="lang-flag">🇳🇱</span><span class="lang-name">Nederlands</span></div>
+      <div class="lang-item"><span class="lang-flag">🇸🇪</span><span class="lang-name">Svenska</span></div>
+      <div class="lang-item"><span class="lang-flag">🇹🇷</span><span class="lang-name">Türkçe</span></div>
+      <div class="lang-item"><span class="lang-flag">🇺🇦</span><span class="lang-name">Українська</span></div>
+      <div class="lang-item"><span class="lang-flag">🇯🇵</span><span class="lang-name">日本語</span></div>
+      <div class="lang-item"><span class="lang-flag">🇰🇷</span><span class="lang-name">한국어</span></div>
+      <div class="lang-item"><span class="lang-flag">🇨🇳</span><span class="lang-name">中文</span></div>
     </div>
   </section>
 
@@ -833,11 +893,11 @@
 
   <script>
     const shots = {"comp": "./media/aera-comparison.gif?v=3d5", "timeline": "./media/aera-timeline.gif?v=3d5", "popover": "./media/aera-popover.png?v=3d5"};
-    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "0 ms drag release", "h1_1": "Double-tap,", "h1_2": "drag, drop", "h1_3": "at 0 ms.", "heroSub": "No more 500 ms delay when dragging on a Mac trackpad.", "story1": "macOS holds every drag for half a second after you lift your finger.", "story2": "Aera reads raw touch input and lets go the moment you lift.", "ctaDownload": "Download Aera", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.6.1", "metaAlt": ".zip", "metaRel": "Releases", "metaExtra": "Apple & OpenCore · < 500 KB · MIT", "featHeading": "What's inside", "faqLink": "Issues on GitHub →", "dlHeading": "Get Aera for macOS", "copyBtn": "Copy", "copiedBtn": "Copied", "footerNote": "Made for macOS by ConradZn.", "studioHeading": "More apps", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filters", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_comp": "0 ms vs 500 ms", "tab_timeline": "Timeline", "tab_popover": "Menu Bar", "f_1": "0 ms lift release", "ftag_1": "Instant", "f_2": "Windows-style<br/>tap drag", "f_3": "Mac &amp; OpenCore<br/>trackpads", "f_4": "Exact timeline<br/>scrubbing", "f_5": "Sleep &amp; lid<br/>watchdog", "f_6": "Linear cursor<br/>curve", "f_7": "6 languages", "f_8": "Pure Swift", "ftag_8": "< 500 KB", "q_1": "Why is default macOS dragging laggy?", "a_1": "macOS waits about 500 ms after you lift your finger before releasing the click. Aera reads raw trackpad frames and drops immediately.", "q_2": "Does it work on Hackintosh / OpenCore?", "a_2": "Yes. Works on MacBooks, Magic Trackpad, VoodooI2C, VoodooPS2, VoodooRMI, VoodooSMBus, and USB/BT touchpads.", "q_3": "What should I turn off in macOS?", "a_3": "Turn off 'Use trackpad for dragging' in Accessibility → Pointer Control → Trackpad Options, and leave 'Tap to click' on.", "q_4": "Can a drag get stuck after sleep?", "a_4": "No. A built-in watchdog releases the mouse state on sleep, lid close, or disconnect.", "studio_Moshi": "Floating app launcher for macOS. Fast, light, no clutter.", "studio_Glyph": "Swap app, folder, and system SSV icons in a few clicks.", "studio_LenSMC": "Lenovo SMC kext and app for thermals, battery cap, and Fn HUDs.", "studio_SharpScaler": "Live Intel Pipe Scaler filters and native HiDPI for Intel graphics."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "0 ms puštění tažení", "h1_1": "Dvojklik,", "h1_2": "táhni a pusť", "h1_3": "hned.", "heroSub": "Konec půlsekundového zpoždění při přetahování na trackpadu.", "story1": "macOS drží každé tažení ještě 500 ms po zvednutí prstu.", "story2": "Aera čte přímo dotyky a pustí přesně ve chvíli, kdy prst zvedneš.", "ctaDownload": "Stáhnout Aera", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.6.1", "metaAlt": ".zip", "metaRel": "Verze", "metaExtra": "Apple i OpenCore · < 500 KB · MIT", "featHeading": "Co umí", "faqLink": "Napsat na GitHub →", "dlHeading": "Stáhnout Aera pro macOS", "copyBtn": "Kopírovat", "copiedBtn": "Hotovo", "footerNote": "Pro macOS od ConradZn.", "studioHeading": "Další appky", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filtry", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_comp": "0 ms vs 500 ms", "tab_timeline": "Časová osa", "tab_popover": "Menu Bar", "f_1": "0 ms uvolnění", "ftag_1": "Hned", "f_2": "Tažení jako<br/>na Windows", "f_3": "Mac i OpenCore<br/>trackpady", "f_4": "Přesný střih<br/>na ose", "f_5": "Pojistka proti<br/>zaseknutí", "f_6": "Lineární křivka<br/>kurzoru", "f_7": "6 jazyků", "f_8": "Čistý Swift", "ftag_8": "< 500 KB", "q_1": "Proč je běžné tažení v macOS pomalé?", "a_1": "macOS po zvednutí prstu čeká asi 500 ms, než pustí klik. Aera čte dotyky přímo a uvolní hned.", "q_2": "Funguje na Hackintoshi?", "a_2": "Jo. Podporuje MacBooky, Magic Trackpad i VoodooI2C, VoodooPS2, VoodooRMI, VoodooSMBus a USB/BT touchpady.", "q_3": "Co mám v macOS vypnout?", "a_3": "V Zpřístupnění → Ovládání ukazatele → Volby trackpadu vypni „Používat trackpad k přetahování“. „Klepnutí kliknutím“ nech zapnuté.", "q_4": "Může se klik zaseknout po uspání?", "a_4": "Ne. Watchdog při uspání, zavření víka nebo odpojení klik vždy uvolní.", "studio_Moshi": "Plovoucí launcher aplikací pro macOS. Rychlý, lehký, bez balastu.", "studio_Glyph": "Výměna ikon aplikací, složek i systémových balíčků na pár kliků.", "studio_LenSMC": "Lenovo SMC kext a appka pro teploty, limit baterie a Fn HUD.", "studio_SharpScaler": "Živé filtry Intel Pipe Scaleru a nativní HiDPI pro Intel grafiky."}};
+    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "0 ms drag release", "h1_1": "Double-tap,", "h1_2": "drag, drop", "h1_3": "at 0 ms.", "heroSub": "No more 500 ms delay when dragging on a Mac trackpad.", "story1": "macOS holds every drag for half a second after you lift your finger.", "story2": "Aera reads raw touch input and lets go the moment you lift.", "ctaDownload": "Download Aera", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.6.1", "metaAlt": ".zip", "metaRel": "Releases", "metaExtra": "Apple & OpenCore · 16 languages · < 500 KB · MIT", "featHeading": "What's inside", "langHeading": "Supported Languages", "faqLink": "Issues on GitHub →", "dlHeading": "Get Aera for macOS", "copyBtn": "Copy", "copiedBtn": "Copied", "footerNote": "Made for macOS by ConradZn.", "studioHeading": "More apps", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filters", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_comp": "0 ms vs 500 ms", "tab_timeline": "Timeline", "tab_popover": "Menu Bar", "f_1": "0 ms lift release", "ftag_1": "Instant", "f_2": "Windows-style<br/>tap drag", "f_3": "Mac &amp; OpenCore<br/>trackpads", "f_4": "Exact timeline<br/>scrubbing", "f_5": "Sleep &amp; lid<br/>watchdog", "f_6": "Linear cursor<br/>curve", "f_7": "16 languages", "ftag_7": "Auto OS", "f_8": "Pure Swift", "ftag_8": "< 500 KB", "q_1": "Why is default macOS dragging laggy?", "a_1": "macOS waits about 500 ms after you lift your finger before releasing the click. Aera reads raw trackpad frames and drops immediately.", "q_2": "Does it work on Hackintosh / OpenCore?", "a_2": "Yes. Works on MacBooks, Magic Trackpad, VoodooI2C, VoodooPS2, VoodooRMI, VoodooSMBus, and USB/BT touchpads.", "q_3": "What should I turn off in macOS?", "a_3": "Turn off 'Use trackpad for dragging' in Accessibility → Pointer Control → Trackpad Options, and leave 'Tap to click' on.", "q_4": "Can a drag get stuck after sleep?", "a_4": "No. A built-in watchdog releases the mouse state on sleep, lid close, or disconnect.", "studio_Moshi": "Floating app launcher for macOS. Fast, light, no clutter.", "studio_Glyph": "Swap app, folder, and system SSV icons in a few clicks.", "studio_LenSMC": "Lenovo SMC kext and app for thermals, battery cap, and Fn HUDs.", "studio_SharpScaler": "Live Intel Pipe Scaler filters and native HiDPI for Intel graphics."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "0 ms puštění tažení", "h1_1": "Dvojklik,", "h1_2": "táhni a pusť", "h1_3": "hned.", "heroSub": "Konec půlsekundového zpoždění při přetahování na trackpadu.", "story1": "macOS drží každé tažení ještě 500 ms po zvednutí prstu.", "story2": "Aera čte přímo dotyky a pustí přesně ve chvíli, kdy prst zvedneš.", "ctaDownload": "Stáhnout Aera", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.6.1", "metaAlt": ".zip", "metaRel": "Verze", "metaExtra": "Apple i OpenCore · 16 jazyků · < 500 KB · MIT", "featHeading": "Co umí", "langHeading": "Podporované jazyky", "faqLink": "Napsat na GitHub →", "dlHeading": "Stáhnout Aera pro macOS", "copyBtn": "Kopírovat", "copiedBtn": "Hotovo", "footerNote": "Pro macOS od ConradZn.", "studioHeading": "Další appky", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filtry", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_comp": "0 ms vs 500 ms", "tab_timeline": "Časová osa", "tab_popover": "Menu Bar", "f_1": "0 ms uvolnění", "ftag_1": "Hned", "f_2": "Tažení jako<br/>na Windows", "f_3": "Mac i OpenCore<br/>trackpady", "f_4": "Přesný střih<br/>na ose", "f_5": "Pojistka proti<br/>zaseknutí", "f_6": "Lineární křivka<br/>kurzoru", "f_7": "16 jazyků", "ftag_7": "Auto OS", "f_8": "Čistý Swift", "ftag_8": "< 500 KB", "q_1": "Proč je běžné tažení v macOS pomalé?", "a_1": "macOS po zvednutí prstu čeká asi 500 ms, než pustí klik. Aera čte dotyky přímo a uvolní hned.", "q_2": "Funguje na Hackintoshi?", "a_2": "Jo. Podporuje MacBooky, Magic Trackpad i VoodooI2C, VoodooPS2, VoodooRMI, VoodooSMBus a USB/BT touchpady.", "q_3": "Co mám v macOS vypnout?", "a_3": "V Zpřístupnění → Ovládání ukazatele → Volby trackpadu vypni „Používat trackpad k přetahování“. „Klepnutí kliknutím“ nech zapnuté.", "q_4": "Může se klik zaseknout po uspání?", "a_4": "Ne. Watchdog při uspání, zavření víka nebo odpojení klik vždy uvolní.", "studio_Moshi": "Plovoucí launcher aplikací pro macOS. Rychlý, lehký, bez balastu.", "studio_Glyph": "Výměna ikon aplikací, složek i systémových balíčků na pár kliků.", "studio_LenSMC": "Lenovo SMC kext a appka pro teploty, limit baterie a Fn HUD.", "studio_SharpScaler": "Živé filtry Intel Pipe Scaleru a nativní HiDPI pro Intel grafiky."}};
     const htmlKeys = new Set(["f_1", "f_2", "f_3", "f_4", "f_5", "f_6", "f_7", "f_8"]);
     const cliText = "git clone https://github.com/ConradZn/Aera && cd Aera && ./build_app.sh";
 
-    let lang = (navigator.language || "en").toLowerCase().startsWith("cs") ? "cs" : "en";
+    let lang = "en";
 
     function applyLang(l) {
       lang = l;
