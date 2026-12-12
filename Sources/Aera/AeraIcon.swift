@@ -175,7 +175,74 @@ enum AeraIcon {
         ctx.restoreGState()
     }
 
-    /// Full-color 3D macOS dark-graphite squircle with two clean luminous Siri-chrome circular waves (no touchpad, no center dot).
+    /// Renders a razor-sharp 3D machined brushed-chrome solid shape (matching LenSMC, Glyph & SharpScaler).
+    private static func draw3DChromeShape(
+        _ path: CGPath,
+        evenOdd: Bool,
+        in ctx: CGContext,
+        tileRect: CGRect,
+        cs: CGColorSpace,
+        gradStart: CGPoint,
+        gradEnd: CGPoint,
+        brightTop: Bool
+    ) {
+        let s = tileRect.width / 64.0
+        let fillRule: CGPathFillRule = evenOdd ? .evenOdd : .winding
+
+        // 1. Deep dark ambient drop shadow on the graphite tile
+        ctx.saveGState()
+        ctx.setShadow(
+            offset: CGSize(width: 0.6 * s, height: -3.2 * s),
+            blur: 5.4 * s,
+            color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.74])!
+        )
+        ctx.addPath(path)
+        ctx.setFillColor(CGColor(colorSpace: cs, components: [0.08, 0.08, 0.09, 1.0])!)
+        ctx.fillPath(using: fillRule)
+        ctx.restoreGState()
+
+        // 2. Crisp 3D metallic underside extrusion (machined bevel thickness)
+        ctx.saveGState()
+        ctx.translateBy(x: 0.48 * s, y: -1.45 * s)
+        ctx.addPath(path)
+        ctx.setFillColor(CGColor(colorSpace: cs, components: [0.26, 0.27, 0.31, 1.0])!)
+        ctx.fillPath(using: fillRule)
+        ctx.restoreGState()
+
+        // 3. Main 4-stop brushed aluminum / machined silver metallic face
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip(using: fillRule)
+        let cols: [CGColor] = brightTop ? [
+            CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // specular white highlight
+            CGColor(colorSpace: cs, components: [0.910, 0.914, 0.929, 1.0])!, // satin aluminum
+            CGColor(colorSpace: cs, components: [0.675, 0.682, 0.718, 1.0])!, // brushed silver mid
+            CGColor(colorSpace: cs, components: [0.435, 0.442, 0.485, 1.0])!  // deep titanium shadow
+        ] : [
+            CGColor(colorSpace: cs, components: [0.960, 0.966, 0.980, 1.0])!,
+            CGColor(colorSpace: cs, components: [0.810, 0.816, 0.848, 1.0])!,
+            CGColor(colorSpace: cs, components: [0.585, 0.592, 0.635, 1.0])!,
+            CGColor(colorSpace: cs, components: [0.375, 0.384, 0.425, 1.0])!
+        ]
+        let grad = CGGradient(colorsSpace: cs, colors: cols as CFArray, locations: [0.0, 0.34, 0.72, 1.0])!
+        ctx.drawLinearGradient(grad, start: gradStart, end: gradEnd, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+
+        // 4. Crisp machined specular inner rim highlight
+        ctx.addPath(path)
+        ctx.setLineWidth(1.35 * s)
+        ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.52])!)
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
+
+    private static func ringPath(cx: CGFloat, cy: CGFloat, outerR: CGFloat, innerR: CGFloat) -> CGPath {
+        let p = CGMutablePath()
+        p.addEllipse(in: CGRect(x: cx - outerR, y: cy - outerR, width: outerR * 2, height: outerR * 2))
+        p.addEllipse(in: CGRect(x: cx - innerR, y: cy - innerR, width: innerR * 2, height: innerR * 2))
+        return p
+    }
+
+    /// Full-color 3D macOS dark-graphite squircle with razor-sharp machined 3D brushed-silver concentric touch rings & center dot.
     static func fullColorNSImage(size: CGFloat, padded: Bool = false) -> NSImage {
         let nsSize = NSSize(width: size, height: size)
         return NSImage(size: nsSize, flipped: false) { rect in
@@ -193,84 +260,47 @@ enum AeraIcon {
             ctx.addPath(bgPath)
             ctx.clip()
 
-            // Subtle ambient Siri-inspired luminous mist centered behind the two rings
-            let haloCols = [
-                CGColor(colorSpace: cs, components: [0.94, 0.96, 1.00, 0.16])!,
-                CGColor(colorSpace: cs, components: [0.76, 0.85, 0.98, 0.08])!,
-                CGColor(colorSpace: cs, components: [0.98, 0.85, 0.74, 0.04])!,
-                CGColor(colorSpace: cs, components: [0.10, 0.10, 0.12, 0.00])!
-            ] as CFArray
-            let haloGrad = CGGradient(colorsSpace: cs, colors: haloCols, locations: [0.0, 0.35, 0.65, 1.0])!
-            ctx.drawRadialGradient(
-                haloGrad,
-                startCenter: CGPoint(x: cx, y: cy), startRadius: 0,
-                endCenter: CGPoint(x: cx, y: cy), endRadius: tileRect.width * 0.46,
-                options: [.drawsAfterEndLocation]
+            // Outer machined brushed-silver ring
+            let outerR = 21.2 * s
+            let outerRing = ringPath(cx: cx, cy: cy, outerR: outerR, innerR: 17.0 * s)
+            draw3DChromeShape(
+                outerRing,
+                evenOdd: true,
+                in: ctx,
+                tileRect: tileRect,
+                cs: cs,
+                gradStart: CGPoint(x: cx - outerR * 0.55, y: cy + outerR),
+                gradEnd: CGPoint(x: cx + outerR * 0.55, y: cy - outerR),
+                brightTop: false
             )
 
-            func drawLuminousRing(radius: CGFloat, lineWidth: CGFloat, auraWidth: CGFloat, intensity: CGFloat) {
-                let rRect = CGRect(x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2)
-                let ringPath = CGPath(ellipseIn: rRect, transform: nil)
+            // Inner machined brushed-silver ring
+            let innerR = 13.0 * s
+            let innerRing = ringPath(cx: cx, cy: cy, outerR: innerR, innerR: 9.0 * s)
+            draw3DChromeShape(
+                innerRing,
+                evenOdd: true,
+                in: ctx,
+                tileRect: tileRect,
+                cs: cs,
+                gradStart: CGPoint(x: cx - innerR * 0.55, y: cy + innerR),
+                gradEnd: CGPoint(x: cx + innerR * 0.55, y: cy - innerR),
+                brightTop: true
+            )
 
-                // Soft dark 3D contact shadow beneath ring on graphite tile
-                ctx.saveGState()
-                ctx.setShadow(
-                    offset: CGSize(width: 0.4 * s, height: -2.4 * s),
-                    blur: 4.5 * s,
-                    color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.65])!
-                )
-                ctx.addPath(ringPath)
-                ctx.setStrokeColor(CGColor(colorSpace: cs, components: [0.08, 0.08, 0.09, 0.85])!)
-                ctx.setLineWidth(lineWidth)
-                ctx.strokePath()
-                ctx.restoreGState()
-
-                // Soft prismatic warm-peach / cool-ice Siri halo around the circular wave
-                ctx.saveGState()
-                ctx.setShadow(
-                    offset: CGSize(width: -0.6 * s, height: 1.0 * s),
-                    blur: 4.8 * s,
-                    color: CGColor(colorSpace: cs, components: [0.98, 0.80, 0.62, 0.38 * intensity])!
-                )
-                ctx.addPath(ringPath)
-                ctx.setStrokeColor(CGColor(colorSpace: cs, components: [0.70, 0.85, 1.00, 0.26 * intensity])!)
-                ctx.setLineWidth(auraWidth)
-                ctx.strokePath()
-                ctx.restoreGState()
-
-                // Crisp 3D liquid-chrome ring stroke
-                ctx.saveGState()
-                ctx.setShadow(
-                    offset: CGSize(width: 0, height: -1.1 * s),
-                    blur: 3.4 * s,
-                    color: CGColor(colorSpace: cs, components: [0.58, 0.80, 1.00, 0.42 * intensity])!
-                )
-                ctx.beginTransparencyLayer(in: tileRect, auxiliaryInfo: nil)
-                ctx.addPath(ringPath)
-                ctx.setLineWidth(lineWidth)
-                ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 1])!)
-                ctx.strokePath()
-                ctx.setBlendMode(.sourceIn)
-                let ringCols = [
-                    CGColor(colorSpace: cs, components: [1.00, 1.00, 1.00, 1.00 * intensity])!, // specular white top-left
-                    CGColor(colorSpace: cs, components: [0.88, 0.93, 1.00, 0.90 * intensity])!, // cool-chrome mid
-                    CGColor(colorSpace: cs, components: [0.98, 0.89, 0.80, 0.74 * intensity])!, // subtle Siri warm sheen
-                    CGColor(colorSpace: cs, components: [0.82, 0.86, 0.92, 0.92 * intensity])!  // crisp metallic bottom-right
-                ] as CFArray
-                let ringGrad = CGGradient(colorsSpace: cs, colors: ringCols, locations: [0.0, 0.36, 0.70, 1.0])!
-                ctx.drawLinearGradient(
-                    ringGrad,
-                    start: CGPoint(x: cx - radius, y: cy + radius),
-                    end: CGPoint(x: cx + radius, y: cy - radius),
-                    options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
-                )
-                ctx.endTransparencyLayer()
-                ctx.restoreGState()
-            }
-
-            // Two clean, balanced concentric circular waves (outer + inner, zero touchpad, zero center dot)
-            drawLuminousRing(radius: 19.2 * s, lineWidth: 2.35 * s, auraWidth: 4.8 * s, intensity: 0.86)
-            drawLuminousRing(radius: 10.6 * s, lineWidth: 2.65 * s, auraWidth: 5.2 * s, intensity: 1.00)
+            // Solid domed 3D brushed-silver touch core dot
+            let dotR = 4.6 * s
+            let dotPath = CGPath(ellipseIn: CGRect(x: cx - dotR, y: cy - dotR, width: dotR * 2, height: dotR * 2), transform: nil)
+            draw3DChromeShape(
+                dotPath,
+                evenOdd: false,
+                in: ctx,
+                tileRect: tileRect,
+                cs: cs,
+                gradStart: CGPoint(x: cx - dotR * 0.5, y: cy + dotR),
+                gradEnd: CGPoint(x: cx + dotR * 0.5, y: cy - dotR),
+                brightTop: true
+            )
 
             ctx.restoreGState()
             drawSquircleBevelRim(in: ctx, tileRect: tileRect, bgPath: bgPath, cs: cs)
