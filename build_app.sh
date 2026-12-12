@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 echo "Building Aera (release)..."
-swift build -c release
+swift build -c release -j 2
 
 BIN_PATH=".build/release/Aera"
 APP_DIR="$SCRIPT_DIR/build/Aera.app"

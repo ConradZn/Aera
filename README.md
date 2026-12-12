@@ -60,7 +60,7 @@ Aera reads raw capacitive trackpad frames directly and releases the button the m
 - **Apple & OpenCore hardware** — Combines `MultitouchSupport` (MacBook, Magic Trackpad, `VoodooI2C`, `VoodooPS2`, `VoodooRMI`, `VoodooSMBus` via `VoodooInput`) with an `IOHIDManager` Digitizer backend for USB and Bluetooth touchpads.
 - **Precision cursor curve (Experimental · OpenCore)** — Optional linear acceleration curve directly in the popover.
 - **Lightweight** — Pure Swift (< 500 KB), no Electron, includes a sleep/disconnect watchdog so drag state never sticks.
-- **6 languages** — `EN`, `CS`, `SK`, `DE`, `ES`, `IT`.
+- **16 languages** — `EN`, `CS`, `SK`, `DE`, `FR`, `ES`, `IT`, `PL`, `PT`, `NL`, `SV`, `TR`, `UK`, `JA`, `KO`, `ZH` (auto-detected from macOS language or region).
 
 ---
 
