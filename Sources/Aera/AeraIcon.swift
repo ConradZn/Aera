@@ -73,9 +73,9 @@ enum AeraIcon {
 
         // Authentic macOS Dark Mode icon graphite grey (#2C2C2E top -> #1E1E20 mid -> #131315 bottom)
         let bgCols = [
-            CGColor(colorSpace: cs, components: [0.180, 0.180, 0.192, 1.0])!, // #2E2E31
-            CGColor(colorSpace: cs, components: [0.125, 0.125, 0.133, 1.0])!, // #202022
-            CGColor(colorSpace: cs, components: [0.078, 0.078, 0.086, 1.0])!  // #141416
+            CGColor(colorSpace: cs, components: [0.165, 0.165, 0.180, 1.0])!, // #2E2E31
+            CGColor(colorSpace: cs, components: [0.095, 0.095, 0.106, 1.0])!, // #202022
+            CGColor(colorSpace: cs, components: [0.038, 0.038, 0.044, 1.0])!  // #141416
         ] as CFArray
         let bgGrad = CGGradient(colorsSpace: cs, colors: bgCols, locations: [0.0, 0.52, 1.0])!
         ctx.drawLinearGradient(
@@ -103,8 +103,8 @@ enum AeraIcon {
         // Subtle PrismUI V3 bottom atmospheric gradient wash (wallpaper ice-blue -> mist -> warm amber, weak & refined)
         let leftGlowCenter = CGPoint(x: tileRect.minX + tileRect.width * 0.22, y: tileRect.minY - tileRect.height * 0.02)
         let leftGlowCols = [
-            CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.28])!,
-            CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.10])!,
+            CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.00])!,
+            CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.00])!,
             CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.00])!
         ] as CFArray
         let leftGlow = CGGradient(colorsSpace: cs, colors: leftGlowCols, locations: [0.0, 0.48, 1.0])!
@@ -117,7 +117,7 @@ enum AeraIcon {
 
         let midGlowCenter = CGPoint(x: tileRect.midX, y: tileRect.minY - tileRect.height * 0.04)
         let midGlowCols = [
-            CGColor(colorSpace: cs, components: [0.88, 0.93, 1.00, 0.13])!,
+            CGColor(colorSpace: cs, components: [0.88, 0.93, 1.00, 0.00])!,
             CGColor(colorSpace: cs, components: [0.88, 0.93, 1.00, 0.00])!
         ] as CFArray
         let midGlow = CGGradient(colorsSpace: cs, colors: midGlowCols, locations: [0.0, 1.0])!
@@ -130,8 +130,8 @@ enum AeraIcon {
 
         let rightGlowCenter = CGPoint(x: tileRect.maxX - tileRect.width * 0.22, y: tileRect.minY - tileRect.height * 0.02)
         let rightGlowCols = [
-            CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.28])!,
-            CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.10])!,
+            CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.00])!,
+            CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.00])!,
             CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.00])!
         ] as CFArray
         let rightGlow = CGGradient(colorsSpace: cs, colors: rightGlowCols, locations: [0.0, 0.48, 1.0])!
@@ -203,9 +203,9 @@ enum AeraIcon {
 
         // 2. Crisp 3D metallic underside extrusion (machined bevel thickness)
         ctx.saveGState()
-        ctx.translateBy(x: 0.48 * s, y: -1.45 * s)
+        ctx.translateBy(x: 0.0, y: 0.0)
         ctx.addPath(path)
-        ctx.setFillColor(CGColor(colorSpace: cs, components: [0.26, 0.27, 0.31, 1.0])!)
+        ctx.setFillColor(CGColor(colorSpace: cs, components: [0.975, 0.975, 0.985, 1.0])!)
         ctx.fillPath(using: fillRule)
         ctx.restoreGState()
 
@@ -215,7 +215,7 @@ enum AeraIcon {
         ctx.clip(using: fillRule)
         let cols: [CGColor] = brightTop ? [
             CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // specular white highlight
-            CGColor(colorSpace: cs, components: [0.910, 0.914, 0.929, 1.0])!, // satin aluminum
+            CGColor(colorSpace: cs, components: [0.975, 0.975, 0.985, 1.0])!, // satin aluminum
             CGColor(colorSpace: cs, components: [0.675, 0.682, 0.718, 1.0])!, // brushed silver mid
             CGColor(colorSpace: cs, components: [0.435, 0.442, 0.485, 1.0])!  // deep titanium shadow
         ] : [
