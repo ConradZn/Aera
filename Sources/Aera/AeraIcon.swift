@@ -312,10 +312,26 @@ enum AeraIcon {
 struct AeraIconView: View {
     let size: CGFloat
 
+    private static let cachedBundleIcon: NSImage? = {
+        if let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns") {
+            return NSImage(contentsOf: url)
+        }
+        return nil
+    }()
+
     var body: some View {
-        Image(nsImage: AeraIcon.fullColorNSImage(size: max(size * 2, 64), padded: false))
-            .resizable()
-            .interpolation(.high)
-            .frame(width: size, height: size)
+        if let img = Self.cachedBundleIcon {
+            Image(nsImage: img)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: size / 0.805, height: size / 0.805)
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+        } else {
+            Image(nsImage: AeraIcon.fullColorNSImage(size: max(size * 2, 64), padded: false))
+                .resizable()
+                .interpolation(.high)
+                .frame(width: size, height: size)
+        }
     }
 }
