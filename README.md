@@ -37,7 +37,7 @@
 <table>
   <tr>
     <td align="center" valign="middle" width="58%">
-      <img src="docs/media/aera-timeline.gif?v=3d5" width="100%" alt="Aera 0 ms video timeline scrubbing animation" /><br />
+      <img src="docs/media/aera-timeline.gif?v=3d5" width="540" alt="Aera 0 ms video timeline scrubbing animation" /><br />
       <sub><strong>Timeline Scrubbing</strong> — Stop on the exact frame in YouTube, QuickTime, or video editors with no overshoot.</sub>
     </td>
     <td align="center" valign="middle" width="42%">
