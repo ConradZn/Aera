@@ -29,7 +29,7 @@
 ## In Action
 
 <p align="center">
-  <img src="docs/media/aera-comparison.gif?v=3d5" width="860" alt="Built-in macOS ~500 ms sticky delay vs Aera 0 ms instant release" />
+  <img src="docs/media/aera-comparison.gif?v=20" width="860" alt="Built-in macOS ~500 ms sticky delay vs Aera 0 ms instant release" />
   <br />
   <sub><strong>macOS default (~500 ms hold) vs. Aera (0 ms drop)</strong> — test it live in the <a href="https://conradzn.github.io/Aera/#test">interactive sandbox</a>.</sub>
 </p>
@@ -37,11 +37,11 @@
 <table>
   <tr>
     <td align="center" valign="middle" width="58%">
-      <img src="docs/media/aera-timeline.gif?v=3d5" width="540" alt="Aera 0 ms video timeline scrubbing animation" /><br />
+      <img src="docs/media/aera-timeline.gif?v=20" width="860" alt="Aera 0 ms video timeline scrubbing animation" /><br />
       <sub><strong>Timeline Scrubbing</strong> — Stop on the exact frame in YouTube, QuickTime, or video editors with no overshoot.</sub>
     </td>
     <td align="center" valign="middle" width="42%">
-      <img src="docs/media/aera-popover.png?v=3d5" width="320" alt="Aera Menu Bar Popover" /><br />
+      <img src="docs/media/aera-popover.png?v=20" width="320" alt="Aera Menu Bar Popover" /><br />
       <sub><strong>Menu Bar Panel</strong> — Live touch counter, Windows Mode, OpenCore cursor tuning, and language switcher.</sub>
     </td>
   </tr>
