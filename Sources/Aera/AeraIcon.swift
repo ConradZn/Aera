@@ -326,7 +326,7 @@ struct AeraIconView: View {
                 .interpolation(.high)
                 .frame(width: size / 0.805, height: size / 0.805)
                 .frame(width: size, height: size)
-                .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: size * 0.265, style: .continuous))
         } else {
             Image(nsImage: AeraIcon.fullColorNSImage(size: max(size * 2, 64), padded: false))
                 .resizable()
