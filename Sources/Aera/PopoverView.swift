@@ -1,53 +1,55 @@
 import SwiftUI
 
 private enum AeraPrism {
-    static let obsidian = Color(red: 0.0353, green: 0.0353, blue: 0.0353)   // #090909
-    static let surface = Color(red: 0.0784, green: 0.0784, blue: 0.0863)    // #141416
-    static let surface2 = Color(red: 0.1020, green: 0.1020, blue: 0.1176)   // #1A1A1E
-    static let border = Color.white.opacity(0.09)
-    static let textPrimary = Color(red: 0.949, green: 0.949, blue: 0.941)   // #F2F2F0
-    static let textSecondary = Color(red: 0.635, green: 0.635, blue: 0.660) // #A2A2A8
-    static let silver = Color(red: 0.831, green: 0.839, blue: 0.867)
-    static let chrome = Color(red: 0.541, green: 0.557, blue: 0.616)
-    static let emerald = Color(red: 0.224, green: 0.851, blue: 0.541)
-    static let amber = Color(red: 0.980, green: 0.729, blue: 0.278)
-    static let rose = Color(red: 0.984, green: 0.400, blue: 0.545)
+    static let obsidian = Color(nsColor: .windowBackgroundColor)
+    static let surface = Color(nsColor: .controlBackgroundColor).opacity(0.62)
+    static let surface2 = Color(nsColor: .quaternaryLabelColor).opacity(0.32)
+    static let border = Color(nsColor: .separatorColor).opacity(0.55)
+    static let textPrimary = Color.primary
+    static let textSecondary = Color.secondary
+    static let silver = Color.accentColor
+    static let chrome = Color.accentColor
+    static let emerald = Color(nsColor: .systemGreen)
+    static let amber = Color(nsColor: .systemOrange)
+    static let rose = Color(nsColor: .systemRed)
+}
 
-    // Subtle Pearl Opal background-only tints (#D9E6FF -> #E5DCFF -> #F5E6DC)
-    static let prismCyan = Color(red: 0.851, green: 0.902, blue: 1.000)
-    static let prismMist = Color(red: 0.898, green: 0.863, blue: 1.000)
-    static let prismPeach = Color(red: 0.961, green: 0.902, blue: 0.863)
+private struct AeraVisualEffectFallback: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let v = NSVisualEffectView()
+        v.material = .popover
+        v.blendingMode = .behindWindow
+        v.state = .active
+        v.wantsLayer = true
+        v.layer?.cornerRadius = 20
+        v.layer?.masksToBounds = true
+        return v
+    }
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
+}
+
+private struct AeraPopoverGlassModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        if #available(macOS 26.0, *) {
+            content.glassEffect(.regular, in: shape)
+        } else {
+            content
+                .background(AeraVisualEffectFallback())
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(Color(nsColor: .separatorColor).opacity(0.45), lineWidth: 0.75))
+        }
+    }
 }
 
 private struct AeraPillToggle: View {
     @Binding var isOn: Bool
 
     var body: some View {
-        Button {
-            isOn.toggle()
-        } label: {
-            ZStack(alignment: isOn ? .trailing : .leading) {
-                Capsule(style: .continuous)
-                    .fill(
-                        isOn
-                            ? AnyShapeStyle(LinearGradient(colors: [AeraPrism.chrome, AeraPrism.silver], startPoint: .leading, endPoint: .trailing))
-                            : AnyShapeStyle(Color.white.opacity(0.11))
-                    )
-                    .frame(width: 40, height: 22)
-                    .overlay(
-                        Capsule(style: .continuous)
-                            .strokeBorder(isOn ? AeraPrism.silver.opacity(0.55) : Color.white.opacity(0.10), lineWidth: 0.8)
-                    )
-
-                Circle()
-                    .fill(isOn ? AeraPrism.obsidian : Color.white)
-                    .frame(width: 16, height: 16)
-                    .shadow(color: Color.black.opacity(0.35), radius: 2, y: 1)
-                    .padding(3)
-            }
-            .animation(.spring(response: 0.22, dampingFraction: 0.82), value: isOn)
-        }
-        .buttonStyle(.plain)
+        Toggle("", isOn: $isOn)
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .labelsHidden()
     }
 }
 
@@ -65,51 +67,13 @@ struct PopoverView: View {
     private var t: L10n { L10n(lang: settings.language) }
 
     var body: some View {
-        ZStack {
-            // Unified PrismUI V3 obsidian shell with subtle ice-blue & warm-amber bottom wash in background only (matches LenSMC)
-            let shell = RoundedRectangle(cornerRadius: 20, style: .continuous)
-            shell.fill(AeraPrism.obsidian.opacity(0.97))
-
-            RadialGradient(
-                colors: [AeraPrism.prismCyan.opacity(0.068), Color.clear],
-                center: .bottomLeading,
-                startRadius: 8,
-                endRadius: 240
-            )
-            .clipShape(shell)
-
-            RadialGradient(
-                colors: [AeraPrism.prismMist.opacity(0.052), Color.clear],
-                center: .bottom,
-                startRadius: 6,
-                endRadius: 190
-            )
-            .clipShape(shell)
-
-            RadialGradient(
-                colors: [AeraPrism.prismPeach.opacity(0.058), Color.clear],
-                center: .bottomTrailing,
-                startRadius: 8,
-                endRadius: 240
-            )
-            .clipShape(shell)
-
-            shell.strokeBorder(
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.880, green: 0.920, blue: 1.0).opacity(0.18),
-                        Color(red: 0.880, green: 0.920, blue: 1.0).opacity(0.06)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: 1
-            )
-
-            VStack(alignment: .leading, spacing: 11) {
-                // Header: 36px PrismUI V3 Icon + Aera + Live Status + Master Pill Toggle (matches LenSMC header)
+        VStack(alignment: .leading, spacing: 11) {
+                // Header: Native App Icon + Aera + Live Status + Master Switch
                 HStack(spacing: 10) {
-                    AeraIconView(size: 36)
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 38, height: 38)
 
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 5) {
@@ -157,10 +121,10 @@ struct PopoverView: View {
                             Button(action: onOpenAccessibilitySettings) {
                                 Label(t.openAccessibilityBtn, systemImage: "arrow.up.right.square")
                                     .font(.system(size: 11, weight: .semibold))
-                                    .foregroundColor(AeraPrism.obsidian)
+                                    .foregroundColor(.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 6)
-                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                             }
                             .buttonStyle(.plain)
                         }
@@ -198,7 +162,7 @@ struct PopoverView: View {
                 bentoCard(tint: settings.liveTouchCount > 0 ? AeraPrism.silver : nil) {
                     HStack(spacing: 8) {
                         Circle()
-                            .fill(settings.liveTouchCount > 0 ? Color.white : AeraPrism.textSecondary.opacity(0.4))
+                            .fill(settings.liveTouchCount > 0 ? Color.accentColor : AeraPrism.textSecondary.opacity(0.4))
                             .frame(width: 7, height: 7)
                         Text(t.touchCountLabel(settings.liveTouchCount))
                             .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
@@ -510,9 +474,8 @@ struct PopoverView: View {
                 }
             }
             .padding(14)
-        }
         .frame(width: 342)
-        .preferredColorScheme(.dark)
+        .modifier(AeraPopoverGlassModifier())
         .onChange(of: settings.isAccessibilityGranted) { _ in onHeightChanged() }
         .onChange(of: settings.isMacOSBuiltInDraggingEnabled) { _ in onHeightChanged() }
         .onChange(of: settings.pointerCurveMode) { _ in onHeightChanged() }
@@ -541,12 +504,12 @@ struct PopoverView: View {
         }
         .buttonStyle(.plain)
         .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-        .foregroundColor(active ? AeraPrism.obsidian : AeraPrism.textSecondary)
+        .foregroundColor(active ? .white : AeraPrism.textSecondary)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 5)
         .background(
             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(active ? Color.white : AeraPrism.surface2)
+                .fill(active ? Color.accentColor : AeraPrism.surface2)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -588,7 +551,7 @@ struct PopoverView: View {
         case .armed:
             return AeraPrism.silver
         case .dragging:
-            return Color.white
+            return Color.accentColor
         }
     }
 
