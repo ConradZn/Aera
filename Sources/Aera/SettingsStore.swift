@@ -120,7 +120,7 @@ final class SettingsStore: ObservableObject {
     @Published var updateState: AeraUpdateState = .idle
 
     var currentAppVersion: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.6.1"
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.7.0"
     }
     @Published var connectedTrackpadCount: Int = 0
     @Published var liveStatus: DragEngineStatus = .idle
