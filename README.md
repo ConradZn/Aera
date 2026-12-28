@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon-macos.png?v=16" width="112" height="112" alt="Aera Icon" />
+  <img src="assets/icon-macos.png?v=19" width="112" height="112" alt="Aera Icon" />
 </p>
 
 <h1 align="center">Aera</h1>
@@ -19,6 +19,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-13%E2%80%9326%20Tahoe-18181B?style=flat-square&logo=apple&logoColor=white" alt="macOS 13–26 Tahoe" />
+  <img src="https://img.shields.io/badge/UI-Native%20macOS%2026%20Liquid%20Glass-0A84FF?style=flat-square" alt="Native macOS 26 Liquid Glass UI" />
   <img src="https://img.shields.io/badge/Swift-Standalone-27272A?style=flat-square&logo=swift&logoColor=white" alt="Swift Standalone" />
   <img src="https://img.shields.io/badge/Languages-EN%20%C2%B7%20CS%20%C2%B7%20SK%20%C2%B7%20DE%20%C2%B7%20ES%20%C2%B7%20IT-3F3F46?style=flat-square" alt="6 Languages" />
   <img src="https://img.shields.io/badge/License-MIT-27272A?style=flat-square" alt="MIT License" />
